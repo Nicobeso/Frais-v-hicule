@@ -1,16 +1,18 @@
 {
-  "name": "Mon Cockpit",
-  "short_name": "Mon Cockpit",
+  "name": "Model Y Cockpit",
+  "short_name": "Model Y",
+  "description": "Suivi des recharges et dépenses Tesla Model Y",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0A0E14",
-  "theme_color": "#0A0E14",
+  "orientation": "portrait",
+  "background_color": "#0B0F19",
+  "theme_color": "#0B0F19",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23E82127'/%3E%3Cpath d='M280 70L110 290h130l-20 152 180-220H270z' fill='%23fff'/%3E%3C/svg%3E",
+      "src": "https://cdn-icons-png.flaticon.com/512/741/741407.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
