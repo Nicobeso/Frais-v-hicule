@@ -391,6 +391,24 @@ html, body { overflow-x: hidden; }
 .cbt { height: 10px; border-radius: 99px; background: var(--card2); overflow: hidden; }
 .cbt i { display: block; height: 100%; border-radius: 99px; }
 .cmp-foot { margin: 12px 0 0; font-size: 11.5px; color: var(--mut2); }
+
+.lc { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; padding: 20px; background: rgba(3, 6, 10, .5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity .4s ease; cursor: pointer; }
+.lc.in { opacity: 1; } .lc.out { opacity: 0; }
+.lc-card { width: min(100%, 360px); background: var(--card); border: 1px solid var(--line); border-radius: 26px; padding: 20px; box-shadow: var(--shadow); text-align: center; position: relative; overflow: hidden; transform: translateY(26px) scale(.94); transition: transform .55s cubic-bezier(.2,1.2,.3,1); }
+.lc.in .lc-card { transform: none; }
+.lc-card .lab { margin-bottom: 8px; }
+.lc-num { font-size: 54px; font-weight: 700; line-height: 1.05; }
+.lc-num small { font-size: 18px; font-weight: 600; color: var(--mut); }
+.lc-head { font-family: var(--f-d); font-weight: 500; font-size: 16px; margin: 4px 0 16px; }
+.lc-card .cmp-bars { text-align: left; }
+.lc-card .cbt i { width: 0; transition: width 1.1s cubic-bezier(.2,.8,.2,1) .35s; }
+.lc-logo { width: 68px; height: 68px; margin: 0 auto 12px; border-radius: 21px; overflow: hidden; box-shadow: 0 10px 28px color-mix(in srgb, var(--accent) 45%, transparent); opacity: 0; transform: scale(.3) rotate(-100deg); }
+.lc.in .lc-logo { animation: logoin .8s cubic-bezier(.3,1.5,.5,1) .15s forwards; }
+@keyframes logoin { to { opacity: 1; transform: none; } }
+.lc-logo img { width: 100%; height: 100%; display: block; }
+.lc-logo .ic { width: 100%; height: 100%; padding: 16px; background: var(--accent); color: var(--on-accent); }
+.lc-hint { margin-top: 18px; font-size: 11.5px; color: var(--mut2); animation: hint 1.8s ease-in-out 1.6s infinite; }
+@keyframes hint { 50% { opacity: .35; } }
 </style>
 </head><body>
 
@@ -1677,6 +1695,35 @@ renderAll = function () {
   prevIds = ids; prevMin = bestRate(); prevOver = monthOver(); firstRender = false;
 };
 
+
+/* Comparatif au lancement : reste affiché jusqu'au toucher */
+function launchCompare() {
+  if (!cfg.compare || !store.get(WELCOMEDKEY)) return;
+  const dnow = new Date(), lim = ymd(new Date(dnow.getTime() - 30 * 864e5));
+  let list = entries.filter(e => monthKey(e.date) === curMonth()), lbl = 'ce mois';
+  let m = metrics(list);
+  if (!(m.kwh > 0 && m.petrol > 0)) { list = entries.filter(e => e.date >= lim); lbl = 'ces 30 derniers jours'; m = metrics(list); }
+  if (!(m.kwh > 0 && m.petrol > 0)) return;
+  const alt = m.petrol, own = ice() ? m.petrol + m.saving : m.petrol - m.saving, win = own <= alt, d = Math.abs(m.saving), col = win ? 'var(--good)' : 'var(--warn)', mx = Math.max(own, alt, 1);
+  const head = ice()
+    ? (win ? 'Votre thermique coûte moins qu\'une électrique' : 'En électrique, vous économiseriez')
+    : (win ? 'Vous économisez face à l\'essence' : 'L\'essence serait moins chère');
+  const o = document.createElement('div'); o.className = 'lc';
+  const li = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
+  o.innerHTML = '<div class="lc-card" style="--c:' + col + '"><div class="lc-logo">' + (li ? '<img alt="" src="' + li.href + '">' : ic('bolt')) + '</div><div class="lab">' + (ice() ? 'Thermique ou électrique ?' : 'Électrique ou essence ?') + ' · ' + lbl + '</div>' +
+    '<div class="lc-num num" style="color:' + col + '"><span id="lc-n">0</span><small> CHF</small></div><div class="lc-head">' + head + '</div>' +
+    '<div class="cmp-bars"><div class="cb"><span>' + esc(modelName()) + '</span><div class="cbt"><i data-w="' + Math.max(3, own / mx * 100) + '" style="background:' + col + '"></i></div><b class="num">' + nf(own, 0) + ' CHF</b></div>' +
+    '<div class="cb"><span>' + (ice() ? 'Si électrique' : 'Si essence') + '</span><div class="cbt"><i data-w="' + Math.max(3, alt / mx * 100) + '" style="background:var(--mut2)"></i></div><b class="num">' + nf(alt, 0) + ' CHF</b></div></div>' +
+    '<div class="lc-hint">Touchez pour fermer</div></div>';
+  document.body.appendChild(o);
+  const close = () => { o.classList.add('out'); setTimeout(() => o.remove(), 450); };
+  o.onclick = close;
+  const esc2 = ev => { if (ev.key === 'Escape') { close(); document.removeEventListener('keydown', esc2); } }; document.addEventListener('keydown', esc2);
+  requestAnimationFrame(() => requestAnimationFrame(() => { o.classList.add('in'); o.querySelectorAll('.cbt i').forEach(i => i.style.width = i.dataset.w + '%'); }));
+  const n = o.querySelector('#lc-n'), t0 = performance.now();
+  (function f(t) { const p = Math.min(1, (t - t0 - 350) / 1100); n.textContent = nf(d * (p <= 0 ? 0 : 1 - Math.pow(1 - p, 3)), 0); if (p < 1) requestAnimationFrame(f); })(t0);
+}
+
 function splash() {
   try { if (RM || sessionStorage.getItem('myc_splash')) return; sessionStorage.setItem('myc_splash', '1'); } catch (e) { if (RM) return; }
   splashOn = true;
@@ -1689,6 +1736,7 @@ splash();
 load(); applyTheme(); buildNav(); bind(); route();
 { const t = document.querySelector('.sp-t'); if (t) t.textContent = $('#brand-title').textContent.toUpperCase(); }
 if (!store.get(WELCOMEDKEY)) { openWelcome(); }
+setTimeout(launchCompare, splashOn ? 1700 : 500);
 })();
 </script>
 
