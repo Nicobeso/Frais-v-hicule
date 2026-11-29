@@ -349,6 +349,8 @@ details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var
 .item .a { max-width: 42%; white-space: nowrap; }
 .item .t, .item .m { max-width: 100%; }
 html, body { overflow-x: hidden; }
+.qi { width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); }
+.qi .ic { width: 15px; height: 15px; }
 </style>
 </head><body>
 
@@ -666,7 +668,9 @@ const ICONS = {
   shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
   box: '<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',
   house: '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
-  check: '<path d="M5 12l5 5 9-10"/>'
+  check: '<path d="M5 12l5 5 9-10"/>',
+  pylon: '<rect x="6.5" y="3" width="11" height="18" rx="2.5"/><path d="M13.2 7.5L10 12.2h4l-3.2 4.6"/>',
+  suitcase: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0110.5 4h3A1.5 1.5 0 0115 5.5V7M3 13h18M10.5 13v2h3v-2"/>'
 };
 const ic = n => '<svg class="ic" viewBox="0 0 24 24">' + ICONS[n] + '</svg>';
 
@@ -893,11 +897,13 @@ function setV(id, val, d, unit) {
   const el = $(id); el.innerHTML = '<span class="n"></span>' + (unit ? '<small>' + esc(unit) + '</small>' : '');
   const n = el.firstChild; n.dataset.v = el.dataset.v || 0; countTo(n, val, d); el.dataset.v = val;
 }
+const placeKind = e => { const l = String(e.location || '').toLowerCase(); return /rolex/.test(l) ? 'rolex' : /tesla|supercharger/.test(l) ? 'tesla' : ''; };
 function icoFor(e) {
+  const k = placeKind(e); if (k === 'rolex') return 'suitcase'; if (k === 'tesla') return 'pylon';
   if (isCharge(e)) return net(e) === 'home' ? 'house' : 'bolt';
   return { Entretien: 'wrench', Pneus: 'tire', Assurance: 'shield' }[e.category] || 'box';
 }
-function colFor(e) { return isCharge(e) ? NET[net(e)][1] : 'var(--c-oth)'; }
+function colFor(e) { const k = placeKind(e); if (k === 'rolex') return '#C9A227'; if (k === 'tesla') return '#E5484D'; return isCharge(e) ? NET[net(e)][1] : 'var(--c-oth)'; }
 
 /* ---------- Pages ---------- */
 function route() {
@@ -1032,7 +1038,7 @@ function renderHome() {
   $('#demo-note').hidden = !entries.some(e => e.demo);
   const seen = {}, q = [];
   entries.slice().sort((a, b) => b.date.localeCompare(a.date)).forEach(e => { if (isCharge(e) && !seen[e.location] && q.length < 6) { seen[e.location] = 1; q.push(e); } });
-  $('#quick').innerHTML = '<button class="qbtn" data-q="-1" style="border-style:dashed">' + ic('plus') + 'Autre</button>' + q.map((e, i) => '<button class="qbtn" data-q="' + i + '"><span class="dot" style="background:' + colFor(e) + '"></span><span>' + esc(e.location.length > 22 ? e.location.slice(0, 21) + '…' : e.location) + '<br><small>' + (e.kwh > 0 ? nf(e.amount / e.kwh, 3) + ' /kWh' : 'CHF ' + nf(e.amount, 2)) + '</small></span></button>').join('');
+  $('#quick').innerHTML = '<button class="qbtn" data-q="-1" style="border-style:dashed">' + ic('plus') + 'Autre</button>' + q.map((e, i) => '<button class="qbtn" data-q="' + i + '"><span class="qi" style="--c:' + colFor(e) + '">' + ic(icoFor(e)) + '</span><span>' + esc(e.location.length > 22 ? e.location.slice(0, 21) + '…' : e.location) + '<br><small>' + (e.kwh > 0 ? nf(e.amount / e.kwh, 3) + ' /kWh' : 'CHF ' + nf(e.amount, 2)) + '</small></span></button>').join('');
   $('#quick').querySelectorAll('button').forEach(b => b.onclick = () => { const i = +b.dataset.q; openAdd(null, i < 0 ? null : q[i]); });
   const rec = entries.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
   $('#recent').innerHTML = rec.length ? rec.map(rowHtml).join('') : '<div class="empty">Aucune entrée. Touchez le bouton + pour commencer.</div>';
@@ -1188,7 +1194,7 @@ function openAdd(id, preset) {
   if (preset && !e) touched = 'rate';
   const seen = {}, rec = [];
   entries.slice().sort((a, b) => b.date.localeCompare(a.date)).forEach(x => { if (isCharge(x) && !seen[x.location] && rec.length < 5) { seen[x.location] = 1; rec.push(x); } });
-  $('#f-presets').innerHTML = rec.map((x, i) => '<button type="button" class="qbtn" data-i="' + i + '"><span class="dot" style="background:' + colFor(x) + '"></span><span>' + esc(x.location) + '<br><small>' + (x.kwh > 0 ? nf(x.amount / x.kwh, 3) + ' /kWh' : '') + '</small></span></button>').join('');
+  $('#f-presets').innerHTML = rec.map((x, i) => '<button type="button" class="qbtn" data-i="' + i + '"><span class="qi" style="--c:' + colFor(x) + '">' + ic(icoFor(x)) + '</span><span>' + esc(x.location) + '<br><small>' + (x.kwh > 0 ? nf(x.amount / x.kwh, 3) + ' /kWh' : '') + '</small></span></button>').join('');
   $('#f-presets').querySelectorAll('button').forEach(b => b.onclick = () => { const x = rec[+b.dataset.i]; $('#f-loc').value = x.location; if (x.kwh > 0) { $('#f-rate').value = (x.amount / x.kwh).toFixed(3); touched = 'rate'; calc(); } $('#f-kwh').focus(); });
   const uniq = {}; entries.forEach(x => uniq[x.location] = 1); $('#places').innerHTML = Object.keys(uniq).slice(0, 60).map(l => '<option value="' + esc(l) + '">').join('');
   buildCatSeg(); openSheet('#sh-add');
