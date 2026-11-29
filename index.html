@@ -3,6 +3,7 @@
 <title>Mon Cockpit</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#0A0E14">
+<link rel="manifest" href="./manifest.json">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
 /* Concept : un poste de pilotage. Compteur de voiture à aiguille gradué en % (0 à 120%), graphiques dessinés à la main, menu fixe en bas. */
@@ -685,7 +686,7 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 };
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[c]));
 const nf = (n, d = 2) => { const p = Number(n || 0).toFixed(d).split('.'); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '’') + (p[1] ? '.' + p[1] : ''); };
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -1489,6 +1490,9 @@ splash();
 load(); applyTheme(); buildNav(); bind(); route();
 { const t = document.querySelector('.sp-t'); if (t) t.textContent = $('#brand-title').textContent.toUpperCase(); }
 if (!store.get(WELCOMEDKEY)) { openWelcome(); }
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
 })();
 </script>
 
