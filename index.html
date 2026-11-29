@@ -379,6 +379,18 @@ html, body { overflow-x: hidden; }
 .rk:focus-visible { outline: 2px solid var(--accent); }
 .rk .pr { color: var(--mut2); font-size: 11px; margin-left: 4px; white-space: nowrap; }
 #sh-station .sbox { max-height: 92dvh; }
+.cmp-head { display: flex; gap: 12px; align-items: center; margin: 8px 0 14px; }
+.cmp-head #save-v { font-family: var(--f-d); font-size: 17px; font-weight: 500; line-height: 1.3; }
+.cmp-head #save-v b { font-weight: 700; font-size: 22px; white-space: nowrap; }
+.cmp-ic { width: 44px; height: 44px; border-radius: 14px; flex: none; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); }
+.cmp-ic .ic { width: 22px; height: 22px; stroke-width: 2.4; }
+.cmp-bars { display: grid; gap: 10px; }
+.cb { display: grid; grid-template-columns: 112px minmax(0, 1fr) 70px; gap: 10px; align-items: center; font-size: 12px; color: var(--mut); }
+.cb span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cb b { text-align: right; color: var(--fg); font-size: 13px; }
+.cbt { height: 10px; border-radius: 99px; background: var(--card2); overflow: hidden; }
+.cbt i { display: block; height: 100%; border-radius: 99px; }
+.cmp-foot { margin: 12px 0 0; font-size: 11.5px; color: var(--mut2); }
 </style>
 </head><body>
 
@@ -410,10 +422,10 @@ html, body { overflow-x: hidden; }
     </div>
 
     <div class="card" id="save-card" hidden>
-      <div class="save">
-        <div class="badge" style="--c:var(--good);width:46px;height:46px"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20V6M6 12l6-6 6 6"/></svg></div>
-        <div><div class="lab" id="save-lab">Face à l'essence, ce mois</div><div class="big" id="save-v">0 CHF</div><p id="save-p"></p></div>
-      </div>
+      <div class="lab" id="save-lab"></div>
+      <div class="cmp-head"><span class="cmp-ic" id="save-ic"></span><div id="save-v"></div></div>
+      <div class="cmp-bars" id="save-bars"></div>
+      <p class="cmp-foot" id="save-p"></p>
     </div>
 
     <div>
@@ -1138,12 +1150,22 @@ function renderHome() {
   setV('#h-rate', m.rate, 3, '/' + U()); $('#h-rate-s').textContent = m.rates.length ? 'min ' + nf(Math.min.apply(null, m.rates), 2) + ' · max ' + nf(Math.max.apply(null, m.rates), 2) + ' CHF' : 'CHF';
   setV('#h-100', m.rate * ownCons(), 2, 'CHF'); $('#h-100-s').textContent = 'à ' + nf(ownCons(), 1) + ' ' + CU();
   const sc = $('#save-card');
-  $('#save-lab').textContent = ice() ? 'En électrique, ce mois' : 'Face à l\'essence, ce mois';
   if (cfg.compare && m.kwh > 0 && m.petrol > 0) {
-    sc.hidden = false; $('#save-v').textContent = (m.saving >= 0 ? '+' : '−') + nf(Math.abs(m.saving), 2) + ' CHF'; $('#save-v').style.color = m.saving >= 0 ? 'var(--good)' : 'var(--bad)';
+    const own = ice() ? m.petrol + m.saving : m.petrol - m.saving, alt = m.petrol, win = own <= alt, d = Math.abs(m.saving), col = win ? 'var(--good)' : 'var(--warn)';
+    sc.hidden = false;
+    $('#save-lab').textContent = ice() ? 'Thermique ou électrique ? · ce mois' : 'Électrique ou essence ? · ce mois';
+    $('#save-ic').style.setProperty('--c', col); $('#save-ic').innerHTML = ic(win ? 'check' : 'bolt');
+    $('#save-v').style.color = col;
+    $('#save-v').innerHTML = ice()
+      ? (win ? 'Votre thermique coûte <b>' + nf(d, 0) + ' CHF</b> de moins qu\'une électrique' : 'En électrique, vous économiseriez <b>' + nf(d, 0) + ' CHF</b>')
+      : (win ? 'Vous économisez <b>' + nf(d, 0) + ' CHF</b> face à l\'essence' : 'L\'essence serait <b>' + nf(d, 0) + ' CHF</b> moins chère');
+    const mx = Math.max(own, alt, 1), altName = ice() ? 'Si électrique' : 'Si essence';
+    $('#save-bars').innerHTML =
+      '<div class="cb"><span>' + esc(modelName()) + '</span><div class="cbt"><i style="width:' + Math.max(3, own / mx * 100) + '%;background:' + col + '"></i></div><b class="num">' + nf(own, 0) + ' CHF</b></div>' +
+      '<div class="cb"><span>' + altName + '</span><div class="cbt"><i style="width:' + Math.max(3, alt / mx * 100) + '%;background:var(--mut2)"></i></div><b class="num">' + nf(alt, 0) + ' CHF</b></div>';
     $('#save-p').textContent = ice()
-      ? '≈ ' + nf(m.km, 0) + ' km parcourus. Une électrique (' + nf(cfg.cons, 1) + ' kWh/100 à ' + nf(cfg.elec, 2) + ' CHF/kWh) aurait coûté ' + nf(m.petrol, 2) + ' CHF' + (m.saving >= 0 ? ' : vous économiseriez.' : '.')
-      : '≈ ' + nf(m.km, 0) + ' km parcourus. L\'essence (' + nf(cfg.lper, 1) + ' L/100 à ' + nf(cfg.fuel, 2) + ' CHF) aurait coûté ' + nf(m.petrol, 2) + ' CHF.';
+      ? 'Estimé sur ≈ ' + nf(m.km, 0) + ' km · électrique à ' + nf(cfg.cons, 1) + ' kWh/100 et ' + nf(cfg.elec, 2) + ' CHF/kWh.'
+      : 'Estimé sur ≈ ' + nf(m.km, 0) + ' km · essence à ' + nf(cfg.lper, 1) + ' L/100 et ' + nf(cfg.fuel, 2) + ' CHF/L.';
   } else sc.hidden = true;
   $('#demo-note').hidden = !entries.some(e => e.demo);
   const cnt = {}, last = {};
@@ -1198,7 +1220,7 @@ function renderStats() {
   setV('#s-total', m.total, 2, 'CHF'); $('#s-total-s').textContent = list.length + ' entrée' + (list.length > 1 ? 's' : '') + ' · ' + lbl;
   setV('#s-kwh', m.kwh, 1, U()); $('#s-kwh-s').textContent = m.km > 0 ? '≈ ' + nf(m.km, 0) + ' km' : '';
   setV('#s-rate', m.rate, 3, 'CHF'); $('#s-rate-s').textContent = m.rates.length ? 'min ' + nf(Math.min.apply(null, m.rates), 3) + ' · max ' + nf(Math.max.apply(null, m.rates), 3) : '';
-  setV('#s-100', m.rate * ownCons(), 2, 'CHF'); $('#s-100-s').textContent = cfg.compare && m.petrol > 0 ? (ice() ? (m.saving >= 0 ? 'gain en électrique : ' : 'surcoût en électrique : ') : (m.saving >= 0 ? 'économie vs essence : ' : 'surcoût vs essence : ')) + nf(Math.abs(m.saving), 0) + ' CHF' : '';
+  setV('#s-100', m.rate * ownCons(), 2, 'CHF'); $('#s-100-s').textContent = cfg.compare && m.petrol > 0 ? (ice() ? (m.saving <= 0 ? 'moins cher que l\'électrique de ' : 'électrique moins chère de ') : (m.saving >= 0 ? 'moins cher que l\'essence de ' : 'essence moins chère de ')) + nf(Math.abs(m.saving), 0) + ' CHF' : '';
   drawBars(); drawDonut(list); drawLine(list, m); drawRank(list);
 }
 function drawBars() {
