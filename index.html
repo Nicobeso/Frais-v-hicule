@@ -374,6 +374,11 @@ html, body { overflow-x: hidden; }
 .vrow { display: block; }
 .vrow .seg { margin-top: 10px; }
 .vrow .seg button { flex: 1; }
+.rk { cursor: pointer; border-radius: 12px; padding: 6px 8px; margin: -6px -8px; transition: background .15s, transform .15s; }
+.rk:active { background: var(--card2); transform: scale(.985); }
+.rk:focus-visible { outline: 2px solid var(--accent); }
+.rk .pr { color: var(--mut2); font-size: 11px; margin-left: 4px; white-space: nowrap; }
+#sh-station .sbox { max-height: 92dvh; }
 </style>
 </head><body>
 
@@ -463,7 +468,7 @@ html, body { overflow-x: hidden; }
     </div>
 
     <div class="card">
-      <h2>Stations <small id="st-sub">barres : kWh · prix à droite</small></h2>
+      <h2>Stations <small id="st-sub">barres : kWh · total à droite</small></h2>
       <div class="rank" id="rank"></div>
       <div class="info" id="rank-note" style="margin-top:12px"></div>
     </div>
@@ -667,6 +672,21 @@ html, body { overflow-x: hidden; }
       <div class="row"><button class="btn" id="imp-back">Retour</button><button class="btn pri" id="imp-go" style="flex:1">Importer</button></div>
     </div>
     <input type="file" id="imp-file" accept=".csv,.txt,.xlsx,.xls,.ods,text/csv" hidden>
+  </div>
+</div>
+
+<!-- Feuille : détail d'une station -->
+<div class="sheet" id="sh-station" hidden>
+  <div class="sbox" role="dialog" aria-modal="true" aria-labelledby="stn-title">
+    <div class="grab"></div>
+    <div class="row" style="gap:12px;margin-bottom:14px"><span class="badge" id="stn-badge"></span><div style="min-width:0"><h3 id="stn-title" style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></h3><div class="mut" id="stn-sub" style="font-size:12px"></div></div></div>
+    <div class="grid2" id="stn-tiles"></div>
+    <div class="info" id="stn-cmp" style="margin:10px 0 0"></div>
+    <div class="lab" style="margin:16px 2px 6px">Évolution du prix</div>
+    <svg id="stn-line" viewBox="0 0 340 120" width="100%" role="img" aria-label="Évolution du prix pour cette station"></svg>
+    <div class="lab" style="margin:12px 2px 4px">Toutes les entrées</div>
+    <div class="list" id="stn-list"></div>
+    <button type="button" class="btn full" id="stn-close" style="margin-top:16px">Fermer</button>
   </div>
 </div>
 
@@ -999,7 +1019,7 @@ function buildNav() {
 function applyUnits() {
   $('#h-kwh-l').textContent = $('#s-kwh-l').textContent = ice() ? 'Carburant' : 'Énergie';
   $('#s-rate-l').textContent = 'Prix moyen / ' + U(); $('#t-rate').textContent = 'Prix au ' + U();
-  $('#st-sub').textContent = 'barres : ' + U() + ' · prix à droite'; $('#lg-ch').textContent = ice() ? 'Carburant' : 'Recharges';
+  $('#st-sub').textContent = 'barres : ' + U() + ' · total à droite'; $('#lg-ch').textContent = ice() ? 'Carburant' : 'Recharges';
   $('#quick-lab').textContent = ice() ? 'Plein rapide' : 'Recharge rapide';
   $('#c-spread').checked = !!cfg.spread;
 }
@@ -1238,19 +1258,51 @@ function drawLine(list, m) {
 }
 function drawRank(list) {
   const g = {}; list.filter(e => e.kwh > 0 && e.amount > 0).forEach(e => { const k = e.location.trim(); (g[k] = g[k] || { n: 0, k: 0, c: 0, e }); g[k].n++; g[k].k += e.kwh; g[k].c += e.amount; });
-  const all0 = Object.keys(g).map(k => ({ k, n: g[k].n, kwh: g[k].k, rate: g[k].c / g[k].k, e: g[k].e }));
+  const all0 = Object.keys(g).map(k => ({ k, n: g[k].n, kwh: g[k].k, c: g[k].c, rate: g[k].c / g[k].k, e: g[k].e }));
   const cheapest = all0.length > 1 ? all0.reduce((a, b) => b.rate < a.rate ? b : a) : null;
   const rows = all0.sort((a, b) => b.kwh - a.kwh).slice(0, 7);
   const box = $('#rank'), note = $('#rank-note');
   if (!rows.length) { box.innerHTML = '<div class="mut">Ajoutez des entrées avec ' + U() + ' et montant pour comparer vos stations.</div>'; note.textContent = ''; return; }
   const mx = Math.max.apply(null, rows.map(r => r.kwh));
-  box.innerHTML = rows.map(r => '<div class="rk"><div class="top2"><span>' + esc(r.k) + (cheapest && r.k === cheapest.k ? '<span class="tag">Le moins cher</span>' : '') + '</span><span class="num">' + nf(r.rate, 3) + '<small class="mut" style="font-family:var(--f-b);font-weight:500;font-size:11px;margin-left:3px">' + PU() + '</small></span></div><div class="bg"><div class="fg" style="width:' + Math.max(4, r.kwh / mx * 100) + '%;background:' + colFor(r.e) + '"></div></div><div class="info" style="margin:3px 0 0">' + r.n + (ice() ? ' plein' : ' recharge') + (r.n > 1 ? 's' : '') + ' · ' + nf(r.kwh, 1) + ' ' + U() + '</div></div>').join('');
+  box.innerHTML = rows.map(r => '<div class="rk" role="button" tabindex="0" data-k="' + esc(r.k) + '"><div class="top2"><span>' + esc(r.k) + (cheapest && r.k === cheapest.k ? '<span class="tag">Le moins cher</span>' : '') + '</span><span class="num">' + nf(r.c, 2) + '<small class="mut" style="font-family:var(--f-b);font-weight:500;font-size:11px;margin-left:3px">CHF</small></span></div><div class="bg"><div class="fg" style="width:' + Math.max(4, r.kwh / mx * 100) + '%;background:' + colFor(r.e) + '"></div></div><div class="info" style="margin:3px 0 0">' + r.n + (ice() ? ' plein' : ' recharge') + (r.n > 1 ? 's' : '') + ' · ' + nf(r.kwh, 1) + ' ' + U() + ' <span class="pr">' + nf(r.rate, 3) + ' ' + PU() + '</span></div></div>').join('');
+  box.querySelectorAll('.rk').forEach(el => { el.onclick = () => openStation(el.dataset.k); el.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openStation(el.dataset.k); } }; });
   const all = list.filter(e => e.kwh > 0 && e.amount > 0), best = cheapest ? cheapest.rate : rows[0].rate, sv = sum(all, e => e.amount) - sum(all, e => e.kwh) * best;
   const h = all.filter(e => net(e) === 'home'), sc = all.filter(isTesla);
   let t = '';
   if (!ice() && h.length && sc.length) { const rh = sum(h, e => e.amount) / sum(h, e => e.kwh), rs = sum(sc, e => e.amount) / sum(sc, e => e.kwh); if (rs > rh) t += 'Recharger à domicile coûte ' + nf((1 - rh / rs) * 100, 0) + ' % de moins qu\'au Supercharger. '; }
   if (cheapest && sv > 1) t += 'Au tarif de « ' + cheapest.k + ' », ces ' + U() + ' auraient coûté ' + nf(sv, 2) + ' CHF de moins.';
   note.innerHTML = t ? '<b>' + esc(t) + '</b>' : '';
+}
+
+function openStation(name) {
+  const list = entries.filter(e => isCharge(e) && String(e.location || '').trim() === name).sort((a, b) => b.date.localeCompare(a.date));
+  if (!list.length) return;
+  const wk = list.filter(e => e.kwh > 0 && e.amount > 0), kwh = sum(list, e => e.kwh), tot = sum(list, e => e.amount);
+  const rate = wk.length ? sum(wk, e => e.amount) / sum(wk, e => e.kwh) : 0;
+  const allWk = entries.filter(e => isCharge(e) && e.kwh > 0 && e.amount > 0), gRate = allWk.length ? sum(allWk, e => e.amount) / sum(allWk, e => e.kwh) : 0;
+  $('#stn-badge').style.setProperty('--c', colFor(list[0])); $('#stn-badge').innerHTML = ic(icoFor(list[0]));
+  $('#stn-title').textContent = name;
+  $('#stn-sub').textContent = 'Du ' + shortDate(list[list.length - 1].date) + ' au ' + shortDate(list[0].date);
+  const T = (l, v, u) => '<div class="tile"><div class="lab">' + l + '</div><div class="v">' + v + '<small>' + u + '</small></div></div>';
+  $('#stn-tiles').innerHTML = T(ice() ? 'Pleins' : 'Recharges', list.length, '') + T('Total dépensé', nf(tot, 2), 'CHF') + T(ice() ? 'Carburant' : 'Énergie', nf(kwh, 1), U()) + T('Prix moyen', nf(rate, 3), PU());
+  const diff = gRate > 0 && rate > 0 ? (rate / gRate - 1) * 100 : null;
+  $('#stn-cmp').innerHTML = diff === null || allWk.length === wk.length ? '' : '<b>' + (Math.abs(diff) < 1 ? 'Dans votre moyenne générale' : nf(Math.abs(diff), 0) + ' % ' + (diff < 0 ? 'moins cher' : 'plus cher') + ' que votre moyenne générale') + '</b> (' + nf(gRate, 3) + ' ' + PU() + ').';
+  // courbe
+  const pts = wk.slice().reverse().map(e => ({ d: e.date, v: e.amount / e.kwh })), svg = $('#stn-line');
+  if (pts.length < 2) svg.innerHTML = '<text x="170" y="62" text-anchor="middle" class="axl">' + (pts.length ? 'Une seule entrée avec prix : ' + nf(pts[0].v, 3) + ' ' + PU() : 'Pas de prix disponible') + '</text>';
+  else {
+    const W = 340, H = 120, pl = 34, pr = 10, pt0 = 14, pb = 20, vs = pts.map(p => p.v), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), pd = (hi - lo) * .25 || .05, a = Math.max(0, lo - pd), b = hi + pd;
+    const X = i => pl + (W - pl - pr) * i / (pts.length - 1), Y = v => pt0 + (H - pt0 - pb) * (1 - (v - a) / (b - a));
+    let h = '';
+    for (let i = 0; i <= 2; i++) { const v = a + (b - a) * i / 2, y = Y(v); h += '<line class="gl" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '"/><text class="ax" x="' + (pl - 5) + '" y="' + (y + 3) + '" text-anchor="end">' + nf(v, 3) + '</text>'; }
+    h += '<path d="' + pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join('') + '" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+    pts.forEach((p, i) => { h += '<circle cx="' + X(i) + '" cy="' + Y(p.v) + '" r="' + (i === pts.length - 1 ? 4 : 2.6) + '" fill="var(--accent)"/>'; });
+    h += '<text class="ax" x="' + pl + '" y="' + (H - 5) + '">' + shortDate(pts[0].d) + '</text><text class="ax" x="' + (W - pr) + '" y="' + (H - 5) + '" text-anchor="end">' + shortDate(pts[pts.length - 1].d) + '</text>';
+    svg.innerHTML = h;
+  }
+  const box = $('#stn-list'); box.innerHTML = list.slice(0, 40).map(rowHtml).join('');
+  box.querySelectorAll('.item').forEach(b => b.onclick = () => { const id = b.dataset.id; closeSheet('#sh-station'); setTimeout(() => openAdd(id), 280); });
+  openSheet('#sh-station');
 }
 
 /* Réglages : onglets & sous-onglets */
@@ -1485,13 +1537,14 @@ function bind() {
   $('#btn-demo').onclick = () => { entries = entries.filter(e => !e.demo); const keep = entries.slice(); seed(); entries = keep.concat(entries); save(); renderAll(); toast('Données d\'exemple chargées.'); };
   $('#btn-rm-demo').onclick = () => { dropDemo(); save(); renderAll(); toast('Données d\'exemple retirées.'); };
   $('#btn-help').onclick = openWelcome;
+  $('#stn-close').onclick = () => closeSheet('#sh-station');
   $('#welcome-ok').onclick = saveAndCloseWelcome;
   document.querySelectorAll('#w-veh button').forEach(b => b.onclick = () => { wVeh = b.dataset.v; wRefresh(); });
   $('#btn-wipe').onclick = () => { $('#wipe-p').textContent = entries.length ? 'Les ' + entries.length + ' entrées enregistrées sur cet appareil seront définitivement supprimées. Pensez à exporter une sauvegarde avant.' : 'Il n\'y a aucune entrée à effacer.'; openSheet('#sh-wipe'); };
   $('#wipe-no').onclick = () => closeSheet('#sh-wipe');
   $('#wipe-yes').onclick = () => { entries = []; save(); closeSheet('#sh-wipe'); renderAll(); toast('Toutes les données ont été effacées.'); };
-  ['#sh-add', '#sh-imp', '#sh-wipe', '#sh-welcome'].forEach(id => $(id).addEventListener('mousedown', e => { if (e.target === $(id)) { if (id === '#sh-welcome') saveAndCloseWelcome(); else closeSheet(id); } }));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') ['#sh-add', '#sh-imp', '#sh-wipe', '#sh-welcome'].forEach(id => { if (!$(id).hidden) { if (id === '#sh-welcome') saveAndCloseWelcome(); else closeSheet(id); } }); });
+  ['#sh-add', '#sh-imp', '#sh-wipe', '#sh-welcome', '#sh-station'].forEach(id => $(id).addEventListener('mousedown', e => { if (e.target === $(id)) { if (id === '#sh-welcome') saveAndCloseWelcome(); else closeSheet(id); } }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') ['#sh-add', '#sh-imp', '#sh-wipe', '#sh-welcome', '#sh-station'].forEach(id => { if (!$(id).hidden) { if (id === '#sh-welcome') saveAndCloseWelcome(); else closeSheet(id); } }); });
 }
 
 /* ---------- Animations ---------- */
