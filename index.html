@@ -409,6 +409,26 @@ html, body { overflow-x: hidden; }
 .lc-logo .ic { width: 100%; height: 100%; padding: 16px; background: var(--accent); color: var(--on-accent); }
 .lc-hint { margin-top: 18px; font-size: 11.5px; color: var(--mut2); animation: hint 1.8s ease-in-out 1.6s infinite; }
 @keyframes hint { 50% { opacity: .35; } }
+.settabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 16px; background: var(--card2); border: 1px solid var(--line); }
+.settabs button { display: grid; justify-items: center; gap: 4px; padding: 9px 2px 7px; border: 0; border-radius: 12px; background: transparent; color: var(--mut); font-size: 10.5px; font-weight: 600; min-width: 0; }
+.settabs button .ic { width: 20px; height: 20px; }
+.settabs button.on { background: var(--bg); color: var(--accent); box-shadow: 0 1px 0 var(--line); }
+.stk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.hint { margin: 0 0 14px; font-size: 13px; color: var(--mut); }
+.ok-line { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; font-size: 12px; color: var(--mut); }
+.ok-line .ic { width: 16px; height: 16px; flex: none; color: var(--good); margin-top: 1px; }
+.bk { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; margin-bottom: 12px; background: color-mix(in srgb, var(--good) 12%, transparent); border: 1px solid color-mix(in srgb, var(--good) 32%, transparent); }
+.bk .ic { width: 22px; height: 22px; flex: none; color: var(--good); }
+.bk b { display: block; font-size: 14px; } .bk span { font-size: 12px; color: var(--mut); }
+.bk.warn { background: color-mix(in srgb, var(--warn) 14%, transparent); border-color: color-mix(in srgb, var(--warn) 40%, transparent); } .bk.warn .ic { color: var(--warn); }
+.bk.mut { background: var(--card2); border-color: var(--line); } .bk.mut .ic { color: var(--mut2); }
+.card.danger { border-color: color-mix(in srgb, var(--bad) 35%, var(--line)); }
+.card.danger h2 { color: var(--bad); }
+.share { text-align: center; padding: 22px 18px; }
+.share .btn .ic { width: 18px; height: 18px; }
+.sh-logo { width: 84px; height: 84px; margin: 0 auto 12px; border-radius: 26px; overflow: hidden; box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 40%, transparent); }
+.sh-logo img { width: 100%; height: 100%; display: block; }
+.prov small { text-align: center; }
 </style>
 </head><body>
 
@@ -506,11 +526,12 @@ html, body { overflow-x: hidden; }
 
   <!-- RÉGLAGES (Onglets & sous-onglets) -->
   <section class="page" id="p-reglages" hidden>
-    <div class="seg" id="set-tabs">
-      <button data-st="vehicule" class="on">Véhicule</button>
-      <button data-st="apparence">Apparence</button>
-      <button data-st="import">Import</button>
-      <button data-st="donnees">Données</button>
+    <div class="settabs" id="set-tabs">
+      <button data-st="vehicule" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M5 16v-5l2-5h10l2 5v5M3 16h18M7 16v2.5M17 16v2.5M7 11h10"/></svg><span>Véhicule</span></button>
+      <button data-st="apparence"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10.5" r="1"/></svg><span>Apparence</span></button>
+      <button data-st="import"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg><span>Importer</span></button>
+      <button data-st="donnees"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg><span>Sauvegarde</span></button>
+      <button data-st="partage"><svg class="ic" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.2 10.8l6.6-3.6M8.2 13.2l6.6 3.6"/></svg><span>Partager</span></button>
     </div>
 
     <!-- Sous-page Réglages : Véhicule -->
@@ -556,34 +577,61 @@ html, body { overflow-x: hidden; }
       <div class="setrow"><div>Couleur</div><div class="swatches" id="swatches"></div></div>
     </div>
 
-    <!-- Sous-page Réglages : Import -->
-    <div class="card" id="st-import" hidden>
-      <h2>Importer</h2>
-      <div class="acts">
-        <button class="act" id="btn-imp"><span>Fichier Tesla ou e-mobile<small>CSV ou Excel, doublons ignorés automatiquement</small></span><svg class="ic" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg></button>
-        <label class="act" style="cursor:pointer"><span>Restaurer une sauvegarde<small>Fichier JSON exporté depuis l'app</small></span><svg class="ic" viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9M3 4v5h5"/></svg><input type="file" id="json-in" accept=".json,application/json" hidden></label>
+    <!-- Sous-page Réglages : Importer -->
+    <div id="st-import" class="stk" hidden>
+      <div class="card">
+        <h2>Importer des recharges <small>CSV ou Excel</small></h2>
+        <p class="hint">Choisissez la source de votre relevé. Les colonnes (date, énergie, montant, lieu) sont détectées toutes seules et vous voyez un aperçu avant de valider.</p>
+        <div class="prov">
+          <button type="button" id="imp-tesla"><svg class="ic" style="width:26px;height:26px;color:var(--c-sc)" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Tesla<small>Historique de recharge</small></button>
+          <button type="button" id="imp-emob"><svg class="ic" style="width:26px;height:26px;color:var(--c-pub)" viewBox="0 0 24 24"><path d="M7 3v6a5 5 0 0010 0V3M12 14v7M9 3v4M15 3v4"/></svg>e-mobile<small>Relevé de bornes</small></button>
+        </div>
+        <div class="ok-line"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><span>Les doublons sont ignorés automatiquement, vos données ne sont jamais écrasées.</span></div>
+      </div>
+      <div class="card">
+        <h2>Restaurer une sauvegarde</h2>
+        <p class="hint">Reprenez toutes vos données depuis un fichier JSON exporté par l'app : nouveau téléphone, nouvelle adresse du site, etc.</p>
+        <label class="act" style="cursor:pointer"><span>Choisir un fichier JSON<small>Les entrées déjà présentes ne sont pas dupliquées</small></span><svg class="ic" viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9M3 4v5h5"/></svg><input type="file" id="json-in" accept=".json,application/json" hidden></label>
       </div>
     </div>
 
-    <!-- Sous-page Réglages : Données (avec sous-onglets Sauvegarde / Maintenance) -->
-    <div class="card" id="st-donnees" hidden>
-      <h2>Données <small id="count-s"></small></h2>
-      <div class="subseg" id="data-subtabs">
-        <button data-ds="sauvegarde" class="on">Sauvegarde</button>
-        <button data-ds="maintenance">Maintenance</button>
+    <!-- Sous-page Réglages : Sauvegarde -->
+    <div id="st-donnees" class="stk" hidden>
+      <div class="card">
+        <h2>Sauvegarde <small id="count-s"></small></h2>
+        <div class="bk" id="bk-status"></div>
+        <div class="acts">
+          <button class="act" id="btn-exp-json"><span>Exporter en JSON<small>Sauvegarde complète, à garder en lieu sûr</small></span><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg></button>
+          <button class="act" id="btn-copy"><span>Copier la sauvegarde<small>Dans le presse-papiers, à coller dans une note</small></span><svg class="ic" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg></button>
+          <button class="act" id="btn-exp-csv"><span>Exporter en CSV<small>Pour ouvrir vos données dans Excel</small></span><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M10 4v16"/></svg></button>
+        </div>
       </div>
-
-      <div class="acts" id="ds-sauvegarde">
-        <button class="act" id="btn-exp-json"><span>Exporter en JSON<small>Sauvegarde complète</small></span><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg></button>
-        <button class="act" id="btn-exp-csv"><span>Exporter en CSV<small>Lisible dans Excel</small></span><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg></button>
-        <button class="act" id="btn-copy"><span>Copier la sauvegarde<small>Dans le presse-papiers, au format JSON</small></span><svg class="ic" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg></button>
+      <div class="card">
+        <h2>Outils</h2>
+        <div class="acts">
+          <button class="act" id="btn-dedupe"><span>Supprimer les doublons<small>Même jour, même montant, mêmes quantités</small></span><svg class="ic" viewBox="0 0 24 24"><path d="M8 4h12v12M4 8h12v12H4z"/></svg></button>
+          <button class="act" id="btn-demo"><span>Charger des données d'exemple<small>Pour tester l'application</small></span><svg class="ic" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button>
+          <button class="act" id="btn-help"><span>Guide de démarrage<small>Revoir l'explication des onglets</small></span><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 0c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg></button>
+        </div>
       </div>
+      <div class="card danger">
+        <h2>Zone sensible</h2>
+        <div class="acts">
+          <button class="act dng" id="btn-wipe"><span>Tout effacer<small>Supprime toutes les entrées de cet appareil</small></span><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+        </div>
+      </div>
+    </div>
 
-      <div class="acts" id="ds-maintenance" hidden>
-        <button class="act" id="btn-dedupe"><span>Supprimer les doublons<small>Même jour, même montant, mêmes kWh</small></span><svg class="ic" viewBox="0 0 24 24"><path d="M8 4h12v12M4 8h12v12H4z"/></svg></button>
-        <button class="act" id="btn-demo"><span>Charger des données d'exemple<small>Pour tester l'application</small></span><svg class="ic" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button>
-        <button class="act" id="btn-help"><span>Guide de démarrage<small>Revoir l'explication des onglets et des données</small></span><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 0c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg></button>
-        <button class="act dng" id="btn-wipe"><span>Tout effacer<small>Supprime toutes les entrées de cet appareil</small></span><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+    <!-- Sous-page Réglages : Partager -->
+    <div id="st-partage" class="stk" hidden>
+      <div class="card share">
+        <div class="sh-logo"><img id="share-logo" alt=""></div>
+        <h2 style="justify-content:center;margin-bottom:6px">Mon Cockpit</h2>
+        <p class="hint" style="text-align:center">Faites découvrir l'application à un proche : il suivra ses propres recharges et dépenses, avec ses données à lui.</p>
+        <button type="button" class="btn pri full" id="btn-share"><svg class="ic" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.2 10.8l6.6-3.6M8.2 13.2l6.6 3.6"/></svg>Partager l'application</button>
+        <button type="button" class="btn full" id="btn-sharecopy" style="margin-top:8px"><svg class="ic" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg>Copier le lien</button>
+        <div class="info" id="share-addr" style="margin-top:12px;text-align:center"></div>
+        <div class="ok-line" style="justify-content:center"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span>Seule l'adresse de l'app est partagée. Vos données restent sur votre téléphone.</span></div>
       </div>
     </div>
   </section>
@@ -628,7 +676,7 @@ html, body { overflow-x: hidden; }
       </div>
       <div class="witem">
         <div class="wi"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></div>
-        <div><b>Réglages & bouton +</b><span>Le bouton central <b>+</b> permet d'ajouter une entrée manuelle. L'onglet <b>Réglages</b> est organisé en onglets pour le véhicule, l'apparence, l'import et les données.</span></div>
+        <div><b>Réglages & bouton +</b><span>Le bouton central <b>+</b> permet d'ajouter une entrée manuelle. L'onglet <b>Réglages</b> est organisé en onglets : véhicule, apparence, import, sauvegarde et partage de l'app.</span></div>
       </div>
     </div>
 
@@ -742,8 +790,8 @@ const MON = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août',
 const MONL = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const ACCENTS = ['#E82127', '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899'];
 const PAGES = [['accueil', 'Accueil', 'home'], ['historique', 'Historique', 'clock'], ['stats', 'Stats', 'chart'], ['reglages', 'Réglages', 'sliders']];
-const SET_TABS = ['vehicule', 'apparence', 'import', 'donnees'];
-const DATA_SUBTABS = ['sauvegarde', 'maintenance'];
+const SET_TABS = ['vehicule', 'apparence', 'import', 'donnees', 'partage'];
+const DATA_SUBTABS = [];
 const ICONS = {
   home: '<path d="M3 11l9-8 9 8v10a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -1366,6 +1414,18 @@ function renderSettings() {
   $('#c-budget').disabled = !!cfg.budgetPrevMonth;
   $('#budget-prev-val').textContent = nf(prev, 0) + ' CHF (arrondi à 5 CHF)';
   document.querySelectorAll('#c-vehicle button').forEach(b => b.classList.toggle('on', b.dataset.v === (ice() ? 'ice' : 'ev')));
+  { // état de la sauvegarde + partage
+    const bk = $('#bk-status'), last = cfg.lastBackup, days = last ? Math.max(0, Math.round((Date.parse(today()) - Date.parse(last)) / 864e5)) : null;
+    const real = entries.filter(e => !e.demo).length;
+    let cls = 'ok', t1, t2;
+    if (!real) { cls = 'mut'; t1 = 'Rien à sauvegarder pour le moment'; t2 = 'Ajoutez vos premières entrées.'; }
+    else if (days === null) { cls = 'warn'; t1 = 'Jamais sauvegardé'; t2 = 'Exportez un fichier JSON pour ne rien perdre.'; }
+    else if (days > 30) { cls = 'warn'; t1 = 'Dernière sauvegarde il y a ' + days + ' jours'; t2 = 'Pensez à en refaire une.'; }
+    else { t1 = days === 0 ? 'Sauvegardé aujourd\'hui' : 'Dernière sauvegarde il y a ' + days + ' jour' + (days > 1 ? 's' : ''); t2 = real + ' entrée' + (real > 1 ? 's' : '') + ' protégée' + (real > 1 ? 's' : '') + '.'; }
+    bk.className = 'bk ' + cls; bk.innerHTML = ic(cls === 'ok' ? 'check' : 'shield') + '<div><b>' + t1 + '</b><span>' + t2 + '</span></div>';
+    const li = document.querySelector('link[rel="icon"][type="image/svg+xml"]'); if (li) $('#share-logo').src = li.href;
+    $('#share-addr').textContent = isWebUrl() ? appUrl().replace(/^https?:\/\//, '') : 'Pas encore en ligne : le partage d\'un lien nécessite un hébergement (GitHub Pages, Netlify…).';
+  }
   $('#c-compare').checked = !!cfg.compare;
   $('#st-cmp-d').textContent = ice() ? 'Compare avec une voiture électrique' : 'Compare avec une voiture thermique';
   $('#st-cons-lab').textContent = 'Consommation ' + mdl; $('#c-cons-u').textContent = CU(); $('#c-cons').value = ownCons();
@@ -1506,7 +1566,18 @@ function download(content, name, mime) {
   try { const b = new Blob([content], { type: mime }), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1500); return true; } catch (e) { return false; }
 }
 const snapshot = () => JSON.stringify({ app: 'mon-cockpit', version: 12, config: cfg, entries: entries.filter(e => !e.demo) }, null, 2);
-function exportJson() { toast(download(snapshot(), 'mon-cockpit_' + today() + '.json', 'application/json') ? 'Sauvegarde exportée.' : 'Export indisponible ici. Utilisez « Copier la sauvegarde ».'); }
+function markBackup() { cfg.lastBackup = today(); saveCfg(); if (page === 'reglages') renderSettings(); }
+function exportJson() { const ok = download(snapshot(), 'mon-cockpit_' + today() + '.json', 'application/json'); if (ok) markBackup(); toast(ok ? 'Sauvegarde exportée.' : 'Export indisponible ici. Utilisez « Copier la sauvegarde ».'); }
+const appUrl = () => location.href.split('#')[0], isWebUrl = () => /^https?:/i.test(location.href);
+async function shareApp() {
+  const data = { title: 'Mon Cockpit', text: 'Suivi des recharges et dépenses de ma voiture : Mon Cockpit.', url: appUrl() };
+  if (!isWebUrl()) { toast('Mettez d\'abord l\'app en ligne (par ex. GitHub Pages) pour obtenir un lien à partager.'); return; }
+  try { if (navigator.share) await navigator.share(data); else await copyLink(); } catch (e) { if (!e || e.name !== 'AbortError') copyLink(); }
+}
+function copyLink() {
+  if (!isWebUrl()) { toast('Cette app n\'est pas encore en ligne : pas de lien à copier.'); return Promise.resolve(); }
+  return (navigator.clipboard ? navigator.clipboard.writeText(appUrl()) : Promise.reject()).then(() => toast('Lien copié.')).catch(() => toast('Copie refusée : ' + appUrl()));
+}
 function exportCsv() {
   if (!entries.length) return toast('Rien à exporter.');
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
@@ -1515,7 +1586,7 @@ function exportCsv() {
 }
 function copyJson() {
   const t = snapshot();
-  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Sauvegarde copiée.')).catch(() => toast('Copie refusée par ce navigateur.'));
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { markBackup(); toast('Sauvegarde copiée.'); }).catch(() => toast('Copie refusée par ce navigateur.'));
 }
 function importJson(ev) {
   const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
@@ -1567,7 +1638,8 @@ function bind() {
   $('#form').onsubmit = submitForm; $('#f-del').onclick = deleteOne;
   $('#f-months').oninput = monthsHint; $('#f-amt2').oninput = monthsHint;
   $('#f-kwh').oninput = calc; $('#f-rate').oninput = () => { touched = 'rate'; calc(); }; $('#f-amt').oninput = () => { touched = 'amt'; calc(); };
-  $('#btn-imp').onclick = () => { $('#imp-step1').hidden = false; $('#imp-step2').hidden = true; openSheet('#sh-imp'); };
+  [['#imp-tesla', 'Tesla'], ['#imp-emob', 'e-mobile']].forEach(x => $(x[0]).onclick = () => { imp.provider = x[1]; $('#imp-step1').hidden = false; $('#imp-step2').hidden = true; openSheet('#sh-imp'); $('#imp-file').click(); });
+  $('#btn-share').onclick = shareApp; $('#btn-sharecopy').onclick = copyLink;
   $('#pv-tesla').onclick = () => { imp.provider = 'Tesla'; $('#imp-file').click(); };
   $('#pv-emob').onclick = () => { imp.provider = 'e-mobile'; $('#imp-file').click(); };
   $('#imp-file').onchange = onImpFile; $('#imp-sheet').onchange = e => loadSheet(e.target.value);
