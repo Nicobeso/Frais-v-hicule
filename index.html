@@ -341,6 +341,14 @@ details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var
 .sp-bolt { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .7s ease .25s forwards; fill: var(--on-accent); fill-opacity: 0; }
 @keyframes draw { 60% { stroke-dashoffset: 0; fill-opacity: 0; } 100% { stroke-dashoffset: 0; fill-opacity: 1; } }
 .sp-t { font-family: var(--f-d); font-weight: 700; letter-spacing: .28em; font-size: 12px; color: var(--mut); animation: rise .6s ease .45s both; }
+
+/* correctif mise en page : aucune colonne de grille ne doit dépasser l'écran */
+.list, .rank, .acts, .form, .dl, #hist { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+#hist { display: block; }
+.item { min-width: 0; max-width: 100%; }
+.item .a { max-width: 42%; white-space: nowrap; }
+.item .t, .item .m { max-width: 100%; }
+html, body { overflow-x: hidden; }
 </style>
 </head><body>
 
