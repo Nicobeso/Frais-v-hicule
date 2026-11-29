@@ -359,6 +359,21 @@ details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var
 html, body { overflow-x: hidden; }
 .qi { width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); }
 .qi .ic { width: 15px; height: 15px; }
+/* v13 : feuille d'ajout plus grande, ligne de répartition, bienvenue */
+#sh-add .sbox { min-height: 80dvh; max-height: 95dvh; padding-top: 14px; padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+#sh-add h3 { font-size: 21px; margin-bottom: 18px; }
+#sh-add .form { gap: 18px; }
+#sh-add .inp { padding: 15px 16px; font-size: 16px; border-radius: 16px; }
+#sh-add label.f { font-size: 13px; gap: 8px; }
+#sh-add .seg button { padding: 11px 14px; font-size: 14px; }
+#sh-add .btn { padding: 15px 18px; font-size: 15px; border-radius: 16px; }
+.spreadrow { display: flex; gap: 12px; align-items: center; padding: 14px 16px; cursor: pointer; }
+.spreadrow span b { display: block; font-size: 14px; }
+.spreadrow span small { display: block; color: var(--mut); font-size: 12px; margin-top: 2px; }
+#w-veh { margin-bottom: 2px; }
+.vrow { display: block; }
+.vrow .seg { margin-top: 10px; }
+.vrow .seg button { flex: 1; }
 </style>
 </head><body>
 
@@ -384,7 +399,7 @@ html, body { overflow-x: hidden; }
     </div>
 
     <div class="chips3">
-      <div class="tile"><div class="lab">Énergie</div><div class="v" id="h-kwh">0<small>kWh</small></div><div class="s" id="h-kwh-s">ce mois</div></div>
+      <div class="tile"><div class="lab" id="h-kwh-l">Énergie</div><div class="v" id="h-kwh">0<small>kWh</small></div><div class="s" id="h-kwh-s">ce mois</div></div>
       <div class="tile"><div class="lab">Prix moyen</div><div class="v" id="h-rate">0<small>/kWh</small></div><div class="s" id="h-rate-s">CHF</div></div>
       <div class="tile"><div class="lab">Aux 100 km</div><div class="v" id="h-100">0<small>CHF</small></div><div class="s" id="h-100-s">estimé</div></div>
     </div>
@@ -392,12 +407,12 @@ html, body { overflow-x: hidden; }
     <div class="card" id="save-card" hidden>
       <div class="save">
         <div class="badge" style="--c:var(--good);width:46px;height:46px"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20V6M6 12l6-6 6 6"/></svg></div>
-        <div><div class="lab">Face à l'essence, ce mois</div><div class="big" id="save-v">0 CHF</div><p id="save-p"></p></div>
+        <div><div class="lab" id="save-lab">Face à l'essence, ce mois</div><div class="big" id="save-v">0 CHF</div><p id="save-p"></p></div>
       </div>
     </div>
 
     <div>
-      <div class="lab" style="margin:2px 2px 8px">Recharge rapide</div>
+      <div class="lab" id="quick-lab" style="margin:2px 2px 8px">Recharge rapide</div>
       <div class="quick" id="quick"></div>
     </div>
 
@@ -422,10 +437,11 @@ html, body { overflow-x: hidden; }
     <div class="seg" id="period">
       <button data-p="month">Ce mois</button><button data-p="30d">30 jours</button><button data-p="year">Année</button><button data-p="all">Tout</button>
     </div>
+    <label class="card checkrow spreadrow" for="c-spread"><input type="checkbox" id="c-spread"><span><b>Répartir les dépenses hors recharges</b><small>Assurance, pneus, entretien… étalés sur le nombre de mois indiqué à la saisie.</small></span></label>
     <div class="grid2">
       <div class="tile"><div class="lab">Total dépensé</div><div class="v" id="s-total">0</div><div class="s" id="s-total-s"></div></div>
-      <div class="tile"><div class="lab">Énergie</div><div class="v" id="s-kwh">0</div><div class="s" id="s-kwh-s"></div></div>
-      <div class="tile"><div class="lab">Prix moyen / kWh</div><div class="v" id="s-rate" style="color:var(--good)">0</div><div class="s" id="s-rate-s"></div></div>
+      <div class="tile"><div class="lab" id="s-kwh-l">Énergie</div><div class="v" id="s-kwh">0</div><div class="s" id="s-kwh-s"></div></div>
+      <div class="tile"><div class="lab" id="s-rate-l">Prix moyen / kWh</div><div class="v" id="s-rate" style="color:var(--good)">0</div><div class="s" id="s-rate-s"></div></div>
       <div class="tile"><div class="lab">Aux 100 km</div><div class="v" id="s-100">0</div><div class="s" id="s-100-s"></div></div>
     </div>
 
@@ -433,7 +449,7 @@ html, body { overflow-x: hidden; }
       <h2>Six derniers mois <small>CHF</small></h2>
       <svg id="bars" viewBox="0 0 340 190" width="100%" role="img" aria-label="Dépenses mensuelles"></svg>
       <div class="info" id="bars-info"></div>
-      <div class="legend"><span><i style="background:var(--c-sc)"></i>Recharges</span><span><i style="background:var(--c-oth)"></i>Entretien et autres</span></div>
+      <div class="legend"><span><i style="background:var(--c-sc)"></i><em id="lg-ch" style="font-style:normal">Recharges</em></span><span><i style="background:var(--c-oth)"></i>Entretien et autres</span></div>
     </div>
 
     <div class="card">
@@ -442,12 +458,12 @@ html, body { overflow-x: hidden; }
     </div>
 
     <div class="card">
-      <h2>Prix au kWh <small id="rate-s"></small></h2>
+      <h2><span id="t-rate">Prix au kWh</span> <small id="rate-s"></small></h2>
       <svg id="line" viewBox="0 0 340 150" width="100%" role="img" aria-label="Évolution du prix au kWh"></svg>
     </div>
 
     <div class="card">
-      <h2>Stations <small>prix moyen CHF/kWh</small></h2>
+      <h2>Stations <small id="st-sub">barres : kWh · prix à droite</small></h2>
       <div class="rank" id="rank"></div>
       <div class="info" id="rank-note" style="margin-top:12px"></div>
     </div>
@@ -469,9 +485,17 @@ html, body { overflow-x: hidden; }
         <div><div>Modèle du véhicule</div><div class="d">Affiché dans les en-têtes et réglages</div></div>
         <input class="inp wide" id="c-model" type="text" placeholder="Ex. Model Y">
       </div>
+      <div class="setrow vrow">
+        <div><div>Type de véhicule</div><div class="d">Adapte les unités (kWh ou litres)</div></div>
+        <div class="seg" id="c-vehicle"><button type="button" data-v="ev">Électrique</button><button type="button" data-v="ice">Thermique</button></div>
+      </div>
+      <div class="setrow">
+        <div><div>Comparatif</div><div class="d" id="st-cmp-d"></div></div>
+        <label class="checkrow" for="c-compare"><input type="checkbox" id="c-compare"><span>Activer</span></label>
+      </div>
       <div class="setrow">
         <div><div id="st-cons-lab">Consommation du véhicule</div><div class="d">Pour estimer le coût aux 100 km</div></div>
-        <div class="row" style="gap:6px"><input class="inp" id="c-cons" type="number" inputmode="decimal" min="8" max="35" step="0.1"><span class="mut">kWh</span></div>
+        <div class="row" style="gap:6px"><input class="inp" id="c-cons" type="number" inputmode="decimal" step="0.1"><span class="mut" id="c-cons-u">kWh</span></div>
       </div>
       <div class="setrow" style="display:block">
         <div class="row sp">
@@ -486,8 +510,8 @@ html, body { overflow-x: hidden; }
           <span class="mut" id="budget-prev-val" style="font-size:12px">0.00 CHF</span>
         </div>
       </div>
-      <div class="setrow"><div><div>Voiture essence de référence</div><div class="d">Pour calculer l'économie réalisée</div></div><div class="row" style="gap:6px"><input class="inp" id="c-lper" type="number" inputmode="decimal" min="3" max="20" step="0.1"><span class="mut">L/100</span></div></div>
-      <div class="setrow"><div><div>Prix de l'essence</div></div><div class="row" style="gap:6px"><input class="inp" id="c-fuel" type="number" inputmode="decimal" min="1" max="3" step="0.01"><span class="mut">CHF/L</span></div></div>
+      <div class="setrow" id="row-alt1"><div><div id="alt1-lab"></div><div class="d" id="alt1-d"></div></div><div class="row" style="gap:6px"><input class="inp" id="c-alt1" type="number" inputmode="decimal" step="0.1"><span class="mut" id="alt1-u"></span></div></div>
+      <div class="setrow" id="row-alt2"><div><div id="alt2-lab"></div></div><div class="row" style="gap:6px"><input class="inp" id="c-alt2" type="number" inputmode="decimal" step="0.01"><span class="mut" id="alt2-u"></span></div></div>
     </div>
 
     <!-- Sous-page Réglages : Apparence -->
@@ -545,9 +569,11 @@ html, body { overflow-x: hidden; }
     <p class="mut" style="margin:0 0 14px;font-size:13px">Suivez vos dépenses mensuelles, vos recharges et votre coût réel au kilomètre en un clin d'œil.</p>
 
     <div class="form" style="margin-bottom:14px">
+      <div class="seg" id="w-veh"><button type="button" data-v="ev" class="on">Électrique</button><button type="button" data-v="ice">Thermique</button></div>
+      <label class="checkrow" for="w-cmp"><input type="checkbox" id="w-cmp" checked><span id="w-cmp-t">Comparer avec une voiture thermique</span></label>
       <div class="cols2">
         <label class="f">Modèle du véhicule<input class="inp" id="w-model" type="text" placeholder="Ex. Model Y"></label>
-        <label class="f">Consommation (kWh/100)<input class="inp" id="w-cons" type="number" inputmode="decimal" min="8" max="35" step="0.1" placeholder="17.5"></label>
+        <label class="f"><span id="w-cons-l">Consommation (kWh/100)</span><input class="inp" id="w-cons" type="number" inputmode="decimal" min="8" max="35" step="0.1" placeholder="17.5"></label>
       </div>
     </div>
 
@@ -597,11 +623,15 @@ html, body { overflow-x: hidden; }
       </div>
       <datalist id="places"></datalist>
       <div class="cols" id="f-energy">
-        <label class="f">kWh<input class="inp" id="f-kwh" type="number" inputmode="decimal" min="0" step="0.01" placeholder="42.5"></label>
-        <label class="f">CHF/kWh<input class="inp" id="f-rate" type="number" inputmode="decimal" min="0" step="0.001" placeholder="0.270"></label>
+        <label class="f"><span id="f-kwh-l">kWh</span><input class="inp" id="f-kwh" type="number" inputmode="decimal" min="0" step="0.01" placeholder="42.5"></label>
+        <label class="f"><span id="f-rate-l">CHF/kWh</span><input class="inp" id="f-rate" type="number" inputmode="decimal" min="0" step="0.001" placeholder="0.270"></label>
         <label class="f">Montant CHF<input class="inp" id="f-amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="11.48"></label>
       </div>
-      <label class="f" id="f-amt-only" hidden>Montant CHF<input class="inp" id="f-amt2" type="number" inputmode="decimal" min="0" step="0.01" placeholder="185.00"></label>
+      <div class="cols2" id="f-amt-only" hidden>
+        <label class="f">Montant CHF<input class="inp" id="f-amt2" type="number" inputmode="decimal" min="0" step="0.01" placeholder="185.00"></label>
+        <label class="f">Réparti sur (mois)<input class="inp" id="f-months" type="number" inputmode="numeric" min="1" max="60" step="1" value="1"></label>
+      </div>
+      <div class="info" id="f-months-hint" hidden style="margin:-6px 0 0"></div>
       <div class="row" style="gap:10px">
         <button type="button" class="btn dng" id="f-del" hidden>Supprimer</button>
         <button type="submit" class="btn pri" style="flex:1">Enregistrer</button>
@@ -677,13 +707,14 @@ const ICONS = {
   box: '<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',
   house: '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
   check: '<path d="M5 12l5 5 9-10"/>',
+  fuel: '<path d="M5 21V5a2 2 0 012-2h6a2 2 0 012 2v16M4 21h13M5 10h10M15 8l3 2v7a1.5 1.5 0 003 0V9l-3-3"/>',
   pylon: '<rect x="6.5" y="3" width="11" height="18" rx="2.5"/><path d="M13.2 7.5L10 12.2h4l-3.2 4.6"/>',
   suitcase: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0110.5 4h3A1.5 1.5 0 0115 5.5V7M3 13h18M10.5 13v2h3v-2"/>'
 };
 const ic = n => '<svg class="ic" viewBox="0 0 24 24">' + ICONS[n] + '</svg>';
 
 let entries = [];
-let cfg = { mode: 'auto', accent: '#E82127', vehicleModel: 'Model Y', cons: 17.5, budget: 200, budgetPrevMonth: false, lper: 7.5, fuel: 1.85 };
+let cfg = { mode: 'auto', accent: '#E82127', vehicleModel: 'Model Y', cons: 17.5, budget: 200, budgetPrevMonth: false, lper: 7.5, fuel: 1.85, vehicle: 'ev', compare: true, elec: 0.30, spread: false };
 let period = 'month', catF = 'all', query = '', selMode = false, sel = new Set(), page = 'accueil';
 let setTab = 'vehicule', dataSubTab = 'sauvegarde';
 let editId = null, addCat = 'Recharge', touched = 'amt';
@@ -702,6 +733,14 @@ const uid = p => p + '_' + Date.now().toString(36) + Math.random().toString(36).
 const isCharge = e => e.category === 'Recharge' || e.kwh > 0;
 const shortDate = s => { const [y, m, d] = s.split('-').map(Number); return d + ' ' + MON[m - 1] + (y !== new Date().getFullYear() ? ' ' + y : ''); };
 const vib = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} };
+const ice = () => cfg.vehicle === 'ice';
+const U = () => ice() ? 'L' : 'kWh';
+const PU = () => 'CHF/' + U();
+const CU = () => U() + '/100';
+const KEYS = () => ice() ? { own: 'lper', a1: 'cons', a2: 'elec' } : { own: 'cons', a1: 'lper', a2: 'fuel' };
+const ownCons = () => Number(cfg[KEYS().own]) || 0;
+const catLab = c => c === 'Recharge' && ice() ? 'Plein' : c;
+const isTesla = e => !ice() && /tesla|supercharger/i.test(String(e.location || ''));
 const modelName = () => String(cfg.vehicleModel || '').trim() || 'Véhicule';
 
 /* ---------- Analyse des nombres, dates et fichiers ---------- */
@@ -818,9 +857,15 @@ function seed() {
     [70, 'Recharge', 'Domicile', 49.0, 13.23], [74, 'Assurance', 'Assurance auto, trimestre', 0, 412.5],
     [83, 'Recharge', 'Tesla Supercharger Martigny', 44.0, 21.12], [91, 'Recharge', 'Swisscharge Neuchâtel', 35.6, 21.36]
   ];
+  if (ice()) R.splice(0, R.length,
+    [2, 'Recharge', 'Migrol Neuchâtel', 38.2, 70.67], [9, 'Recharge', 'Avia Cormondrèche', 41.5, 76.78], [17, 'Recharge', 'Migrol Neuchâtel', 36.8, 68.08],
+    [25, 'Recharge', 'Coop Pronto Auvernier', 44.0, 81.4], [33, 'Recharge', 'Migrol Neuchâtel', 40.1, 74.19], [41, 'Recharge', 'Avia Cormondrèche', 39.4, 72.89],
+    [49, 'Recharge', 'Migrol Neuchâtel', 42.3, 78.26], [58, 'Entretien', 'Service annuel', 0, 340], [63, 'Pneus', 'Pneus hiver (4×)', 0, 780],
+    [74, 'Assurance', 'Assurance auto, annuelle', 0, 1320], [80, 'Recharge', 'Coop Pronto Auvernier', 37.5, 69.38]);
   entries = R.map(r => ({ id: uid('demo'), date: d(r[0]), category: r[1], location: r[2], kwh: r[3], amount: r[4], source: 'Exemple', demo: true }));
   save();
 }
+function reseedIfDemo() { if (entries.length && entries.every(e => e.demo)) { entries = []; seed(); } }
 function dropDemo() {
   if (entries.some(e => e.demo)) { entries = entries.filter(e => !e.demo); return true; }
   return false;
@@ -830,7 +875,7 @@ const curMonth = () => monthKey(today());
 const prevMonth = () => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return monthKey(ymd(d)); };
 const sum = (a, f) => a.reduce((s, e) => s + f(e), 0);
 function prevMonthTotal() {
-  return Number(sum(entries.filter(e => monthKey(e.date) === prevMonth()), e => e.amount).toFixed(2));
+  return Math.round(sum(entries.filter(e => monthKey(e.date) === prevMonth()), e => e.amount) / 5) * 5;
 }
 function syncPrevMonthBudget() {
   if (!cfg.budgetPrevMonth) return false;
@@ -842,10 +887,25 @@ function syncPrevMonthBudget() {
   }
   return false;
 }
+function spreadList(src) {
+  if (!cfg.spread) return src;
+  const out = [], cm = curMonth();
+  src.forEach(e => {
+    const n = isCharge(e) ? 1 : Math.max(1, Math.round(e.months || 1));
+    if (n <= 1) { out.push(e); return; }
+    const p = e.date.split('-').map(Number);
+    for (let i = 0; i < n; i++) {
+      const dt = new Date(p[0], p[1] - 1 + i, 1), key = dt.getFullYear() + '-' + pad(dt.getMonth() + 1);
+      if (key > cm) break;
+      out.push(Object.assign({}, e, { id: e.id + '#' + i, date: key + '-' + pad(i === 0 ? p[2] : 1), amount: e.amount / n, virtual: true }));
+    }
+  });
+  return out;
+}
 function periodList() {
   const now = new Date();
   const lim = ymd(new Date(now.getTime() - 30 * 864e5));
-  return entries.filter(e => period === 'all' || (period === 'month' && monthKey(e.date) === curMonth()) || (period === 'year' && e.date.slice(0, 4) === String(now.getFullYear())) || (period === '30d' && e.date >= lim));
+  return spreadList(entries).filter(e => period === 'all' || (period === 'month' && monthKey(e.date) === curMonth()) || (period === 'year' && e.date.slice(0, 4) === String(now.getFullYear())) || (period === '30d' && e.date >= lim));
 }
 function metrics(list) {
   const total = sum(list, e => e.amount);
@@ -856,9 +916,10 @@ function metrics(list) {
   const wkK = sum(wk, e => e.kwh);
   const rate = wkK > 0 ? sum(wk, e => e.amount) / wkK : 0;
   const rates = wk.map(e => e.amount / e.kwh);
-  const km = cfg.cons > 0 ? kwh / cfg.cons * 100 : 0;
-  const petrol = km / 100 * cfg.lper * cfg.fuel;
-  return { total, ch, chChf, kwh, rate, rates, km, petrol, saving: petrol - sum(wk, e => e.amount) };
+  const oc = ownCons(), cost = sum(wk, e => e.amount);
+  const km = oc > 0 ? kwh / oc * 100 : 0;
+  const petrol = ice() ? km / 100 * cfg.cons * cfg.elec : km / 100 * cfg.lper * cfg.fuel;   // coût du véhicule de comparaison
+  return { total, ch, chChf, kwh, rate, rates, km, petrol, saving: ice() ? cost - petrol : petrol - cost };
 }
 
 /* ---------- Thème ---------- */
@@ -879,16 +940,25 @@ function toast(msg, act) {
 }
 function openSheet(id) { const s = $(id); s.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('open'))); }
 function closeSheet(id) { const s = $(id); s.classList.remove('open'); setTimeout(() => { s.hidden = true; }, 260); }
+let wVeh = 'ev';
+function wRefresh() {
+  document.querySelectorAll('#w-veh button').forEach(b => b.classList.toggle('on', b.dataset.v === wVeh));
+  $('#w-cons-l').textContent = 'Consommation (' + (wVeh === 'ice' ? 'L' : 'kWh') + '/100)';
+  $('#w-cmp-t').textContent = wVeh === 'ice' ? 'Comparer avec une voiture électrique' : 'Comparer avec une voiture thermique';
+  $('#w-cons').value = wVeh === 'ice' ? cfg.lper : cfg.cons; $('#w-cons').placeholder = wVeh === 'ice' ? '7.5' : '17.5';
+}
 function openWelcome() {
   $('#w-model').value = modelName();
-  $('#w-cons').value = cfg.cons;
+  wVeh = cfg.vehicle === 'ice' ? 'ice' : 'ev'; $('#w-cmp').checked = cfg.compare !== false; wRefresh();
   openSheet('#sh-welcome');
 }
 function saveAndCloseWelcome() {
   const m = ($('#w-model').value || '').trim();
   const c = parseFloat($('#w-cons').value);
   if (m) cfg.vehicleModel = m;
-  if (!isNaN(c) && c > 0) cfg.cons = c;
+  cfg.vehicle = wVeh; cfg.compare = $('#w-cmp').checked;
+  if (!isNaN(c) && c > 0) cfg[wVeh === 'ice' ? 'lper' : 'cons'] = c;
+  reseedIfDemo(); save();
   saveCfg();
   store.set(WELCOMEDKEY, '1');
   closeSheet('#sh-welcome');
@@ -905,10 +975,10 @@ function setV(id, val, d, unit) {
   const el = $(id); el.innerHTML = '<span class="n"></span>' + (unit ? '<small>' + esc(unit) + '</small>' : '');
   const n = el.firstChild; n.dataset.v = el.dataset.v || 0; countTo(n, val, d); el.dataset.v = val;
 }
-const placeKind = e => { const l = String(e.location || '').toLowerCase(); return /rolex/.test(l) ? 'rolex' : /tesla|supercharger/.test(l) ? 'tesla' : ''; };
+const placeKind = e => { const l = String(e.location || '').toLowerCase(); return /rolex/.test(l) ? 'rolex' : (!ice() && /tesla|supercharger/.test(l)) ? 'tesla' : ''; };
 function icoFor(e) {
   const k = placeKind(e); if (k === 'rolex') return 'suitcase'; if (k === 'tesla') return 'pylon';
-  if (isCharge(e)) return net(e) === 'home' ? 'house' : 'bolt';
+  if (isCharge(e)) return ice() ? 'fuel' : (net(e) === 'home' ? 'house' : 'bolt');
   return { Entretien: 'wrench', Pneus: 'tire', Assurance: 'shield' }[e.category] || 'box';
 }
 function colFor(e) { const k = placeKind(e); if (k === 'rolex') return '#C9A227'; if (k === 'tesla') return '#E5484D'; return isCharge(e) ? NET[net(e)][1] : 'var(--c-oth)'; }
@@ -926,8 +996,15 @@ function buildNav() {
   n.innerHTML = mk(PAGES[0]) + mk(PAGES[1]) + '<button class="fab" id="fab" aria-label="Ajouter une entrée">' + ic('plus') + '</button>' + mk(PAGES[2]) + mk(PAGES[3]);
   $('#fab').onclick = () => openAdd();
 }
+function applyUnits() {
+  $('#h-kwh-l').textContent = $('#s-kwh-l').textContent = ice() ? 'Carburant' : 'Énergie';
+  $('#s-rate-l').textContent = 'Prix moyen / ' + U(); $('#t-rate').textContent = 'Prix au ' + U();
+  $('#st-sub').textContent = 'barres : ' + U() + ' · prix à droite'; $('#lg-ch').textContent = ice() ? 'Carburant' : 'Recharges';
+  $('#quick-lab').textContent = ice() ? 'Plein rapide' : 'Recharge rapide';
+  $('#c-spread').checked = !!cfg.spread;
+}
 function renderAll() {
-  syncPrevMonthBudget();
+  syncPrevMonthBudget(); applyUnits();
   const mdl = modelName();
   document.title = 'Mon Cockpit — ' + mdl;
   $('#brand-title').textContent = 'Mon Cockpit · ' + mdl;
@@ -1035,31 +1112,37 @@ function renderHome() {
   const now = new Date(), day = now.getDate(), dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   let foot = '';
   if (pTot > 0) { const dl = (m.total - pTot) / pTot * 100; foot += '<span class="pill">vs ' + MON[(now.getMonth() + 11) % 12] + ' <b class="' + (dl > 0 ? 'up' : 'down') + '">' + (dl > 0 ? '+' : '') + nf(dl, 0) + ' %</b></span>'; }
-  if (day >= 3 && m.total > 0) foot += '<span class="pill">Fin de mois <b>≈ ' + nf(m.total / day * dim, 0) + ' CHF</b></span>';
-  if (cfg.budget > 0) { const left = cfg.budget - m.total; foot += '<span class="pill">' + (left >= 0 ? 'Reste <b class="down">' + nf(left, 0) + '</b>' : 'Dépassé de <b class="up">' + nf(-left, 0) + '</b>') + '</span>'; }
+  if (cfg.budget > 0) { const left = cfg.budget - m.total; foot += '<span class="pill">' + (left >= 0 ? 'Reste <b class="down">' + nf(left, 0) + ' CHF</b>' : 'Dépassé de <b class="up">' + nf(-left, 0) + ' CHF</b>') + '</span>'; }
   $('#hero-foot').innerHTML = foot || '<span class="pill">Aucune dépense ce mois</span>';
-  setV('#h-kwh', m.kwh, 1, 'kWh'); $('#h-kwh-s').textContent = m.ch.length + ' recharge' + (m.ch.length > 1 ? 's' : '');
-  setV('#h-rate', m.rate, 3, '/kWh'); $('#h-rate-s').textContent = m.rates.length ? 'min ' + nf(Math.min.apply(null, m.rates), 2) + ' · max ' + nf(Math.max.apply(null, m.rates), 2) : 'CHF';
-  setV('#h-100', m.rate * cfg.cons, 2, 'CHF'); $('#h-100-s').textContent = 'à ' + nf(cfg.cons, 1) + ' kWh/100';
+  setV('#h-kwh', m.kwh, 1, U()); $('#h-kwh-s').textContent = m.ch.length + (ice() ? ' plein' : ' recharge') + (m.ch.length > 1 ? 's' : '');
+  setV('#h-rate', m.rate, 3, '/' + U()); $('#h-rate-s').textContent = m.rates.length ? 'min ' + nf(Math.min.apply(null, m.rates), 2) + ' · max ' + nf(Math.max.apply(null, m.rates), 2) + ' CHF' : 'CHF';
+  setV('#h-100', m.rate * ownCons(), 2, 'CHF'); $('#h-100-s').textContent = 'à ' + nf(ownCons(), 1) + ' ' + CU();
   const sc = $('#save-card');
-  if (m.kwh > 0 && m.petrol > 0) { sc.hidden = false; $('#save-v').textContent = (m.saving >= 0 ? '+' : '−') + nf(Math.abs(m.saving), 2) + ' CHF'; $('#save-v').style.color = m.saving >= 0 ? 'var(--good)' : 'var(--bad)'; $('#save-p').textContent = '≈ ' + nf(m.km, 0) + ' km parcourus. L\'essence (' + nf(cfg.lper, 1) + ' L/100 à ' + nf(cfg.fuel, 2) + ' CHF) aurait coûté ' + nf(m.petrol, 2) + ' CHF.'; } else sc.hidden = true;
+  $('#save-lab').textContent = ice() ? 'En électrique, ce mois' : 'Face à l\'essence, ce mois';
+  if (cfg.compare && m.kwh > 0 && m.petrol > 0) {
+    sc.hidden = false; $('#save-v').textContent = (m.saving >= 0 ? '+' : '−') + nf(Math.abs(m.saving), 2) + ' CHF'; $('#save-v').style.color = m.saving >= 0 ? 'var(--good)' : 'var(--bad)';
+    $('#save-p').textContent = ice()
+      ? '≈ ' + nf(m.km, 0) + ' km parcourus. Une électrique (' + nf(cfg.cons, 1) + ' kWh/100 à ' + nf(cfg.elec, 2) + ' CHF/kWh) aurait coûté ' + nf(m.petrol, 2) + ' CHF' + (m.saving >= 0 ? ' : vous économiseriez.' : '.')
+      : '≈ ' + nf(m.km, 0) + ' km parcourus. L\'essence (' + nf(cfg.lper, 1) + ' L/100 à ' + nf(cfg.fuel, 2) + ' CHF) aurait coûté ' + nf(m.petrol, 2) + ' CHF.';
+  } else sc.hidden = true;
   $('#demo-note').hidden = !entries.some(e => e.demo);
-  const seen = {}, q = [];
-  entries.slice().sort((a, b) => b.date.localeCompare(a.date)).forEach(e => { if (isCharge(e) && !seen[e.location] && q.length < 6) { seen[e.location] = 1; q.push(e); } });
-  $('#quick').innerHTML = '<button class="qbtn" data-q="-1" style="border-style:dashed">' + ic('plus') + 'Autre</button>' + q.map((e, i) => '<button class="qbtn" data-q="' + i + '"><span class="qi" style="--c:' + colFor(e) + '">' + ic(icoFor(e)) + '</span><span>' + esc(e.location.length > 22 ? e.location.slice(0, 21) + '…' : e.location) + '<br><small>' + (e.kwh > 0 ? nf(e.amount / e.kwh, 3) + ' /kWh' : 'CHF ' + nf(e.amount, 2)) + '</small></span></button>').join('');
+  const cnt = {}, last = {};
+  entries.slice().sort((a, b) => b.date.localeCompare(a.date)).forEach(e => { if (isCharge(e) && e.location) { cnt[e.location] = (cnt[e.location] || 0) + 1; if (!last[e.location]) last[e.location] = e; } });
+  const q = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 2).map(k => last[k]);
+  $('#quick').innerHTML = '<button class="qbtn" data-q="-1" style="border-style:dashed">' + ic('plus') + 'Autre</button>' + q.map((e, i) => '<button class="qbtn" data-q="' + i + '"><span class="qi" style="--c:' + colFor(e) + '">' + ic(icoFor(e)) + '</span><span>' + esc(e.location.length > 22 ? e.location.slice(0, 21) + '…' : e.location) + '<br><small>' + (e.kwh > 0 ? nf(e.amount / e.kwh, 3) + ' /' + U() : 'CHF ' + nf(e.amount, 2)) + '</small></span></button>').join('');
   $('#quick').querySelectorAll('button').forEach(b => b.onclick = () => { const i = +b.dataset.q; openAdd(null, i < 0 ? null : q[i]); });
   const rec = entries.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
   $('#recent').innerHTML = rec.length ? rec.map(rowHtml).join('') : '<div class="empty">Aucune entrée. Touchez le bouton + pour commencer.</div>';
   bindRows($('#recent'));
 }
 function rowHtml(e) {
-  const meta = shortDate(e.date) + ' · ' + e.category + (e.kwh > 0 ? ' · ' + nf(e.kwh, 1) + ' kWh' : '') + (e.source && e.source !== 'Manuel' ? ' · ' + e.source : '');
+  const meta = shortDate(e.date) + ' · ' + catLab(e.category) + (e.kwh > 0 ? ' · ' + nf(e.kwh, 1) + ' ' + U() : '') + (e.months > 1 ? ' · sur ' + e.months + ' mois' : '') + (e.source && e.source !== 'Manuel' ? ' · ' + e.source : '');
   const on = sel.has(e.id);
   return '<button class="item' + (on ? ' sel' : '') + '" data-id="' + esc(e.id) + '">' +
     (selMode ? '<span class="chk">' + ic('check') + '</span>' : '') +
     '<span class="badge" style="--c:' + colFor(e) + '">' + ic(icoFor(e)) + '</span>' +
     '<span class="mid"><span class="t" style="display:block">' + esc(e.location) + '</span><span class="m" style="display:block">' + esc(meta) + '</span></span>' +
-    '<span class="a">' + nf(e.amount, 2) + (e.kwh > 0 && e.amount > 0 ? '<small>' + nf(e.amount / e.kwh, 3) + ' /kWh</small>' : '<small>CHF</small>') + '</span></button>';
+    '<span class="a">' + nf(e.amount, 2) + (e.kwh > 0 && e.amount > 0 ? '<small>' + nf(e.amount / e.kwh, 3) + ' /' + U() + '</small>' : '<small>CHF</small>') + '</span></button>';
 }
 function bindRows(root) { root.querySelectorAll('.item').forEach(b => b.onclick = () => { const id = b.dataset.id; if (selMode) { sel.has(id) ? sel.delete(id) : sel.add(id); renderHist(); } else openAdd(id); }); }
 
@@ -1069,7 +1152,7 @@ function filtered() {
   return entries.filter(e => catF === 'all' || e.category === catF).filter(e => !q || (e.location || '').toLowerCase().includes(q) || e.date.includes(q) || (e.source || '').toLowerCase().includes(q) || e.category.toLowerCase().includes(q)).sort((a, b) => b.date.localeCompare(a.date));
 }
 function renderHist() {
-  $('#fchips').innerHTML = ['all'].concat(CATS).map(c => '<button class="fchip' + (catF === c ? ' on' : '') + '" data-c="' + c + '">' + (c === 'all' ? 'Tout' : c) + '</button>').join('');
+  $('#fchips').innerHTML = ['all'].concat(CATS).map(c => '<button class="fchip' + (catF === c ? ' on' : '') + '" data-c="' + c + '">' + (c === 'all' ? 'Tout' : catLab(c)) + '</button>').join('');
   $('#fchips').querySelectorAll('button').forEach(b => b.onclick = () => { catF = b.dataset.c; renderHist(); });
   $('#btn-sel').classList.toggle('on', selMode); $('#btn-sel').textContent = selMode ? 'Terminer' : 'Sélectionner';
   const list = filtered(), box = $('#hist');
@@ -1093,15 +1176,15 @@ function renderStats() {
   const list = periodList(), m = metrics(list);
   const lbl = { month: 'ce mois', '30d': '30 derniers jours', year: 'cette année', all: 'depuis le début' }[period];
   setV('#s-total', m.total, 2, 'CHF'); $('#s-total-s').textContent = list.length + ' entrée' + (list.length > 1 ? 's' : '') + ' · ' + lbl;
-  setV('#s-kwh', m.kwh, 1, 'kWh'); $('#s-kwh-s').textContent = m.km > 0 ? '≈ ' + nf(m.km, 0) + ' km' : '';
+  setV('#s-kwh', m.kwh, 1, U()); $('#s-kwh-s').textContent = m.km > 0 ? '≈ ' + nf(m.km, 0) + ' km' : '';
   setV('#s-rate', m.rate, 3, 'CHF'); $('#s-rate-s').textContent = m.rates.length ? 'min ' + nf(Math.min.apply(null, m.rates), 3) + ' · max ' + nf(Math.max.apply(null, m.rates), 3) : '';
-  setV('#s-100', m.rate * cfg.cons, 2, 'CHF'); $('#s-100-s').textContent = m.petrol > 0 ? (m.saving >= 0 ? 'économie vs essence : ' : 'surcoût vs essence : ') + nf(Math.abs(m.saving), 0) + ' CHF' : '';
+  setV('#s-100', m.rate * ownCons(), 2, 'CHF'); $('#s-100-s').textContent = cfg.compare && m.petrol > 0 ? (ice() ? (m.saving >= 0 ? 'gain en électrique : ' : 'surcoût en électrique : ') : (m.saving >= 0 ? 'économie vs essence : ' : 'surcoût vs essence : ')) + nf(Math.abs(m.saving), 0) + ' CHF' : '';
   drawBars(); drawDonut(list); drawLine(list, m); drawRank(list);
 }
 function drawBars() {
   const keys = []; const d = new Date(); d.setDate(1);
   for (let i = 5; i >= 0; i--) { const x = new Date(d.getFullYear(), d.getMonth() - i, 1); keys.push(x.getFullYear() + '-' + pad(x.getMonth() + 1)); }
-  const data = keys.map(k => { const l = entries.filter(e => monthKey(e.date) === k); return { k, c: sum(l.filter(isCharge), e => e.amount), o: sum(l.filter(e => !isCharge(e)), e => e.amount) }; });
+  const data = keys.map(k => { const l = spreadList(entries).filter(e => monthKey(e.date) === k); return { k, c: sum(l.filter(isCharge), e => e.amount), o: sum(l.filter(e => !isCharge(e)), e => e.amount) }; });
   const W = 340, H = 190, pl = 38, pb = 24, pt0 = 10, top = niceMax(Math.max.apply(null, data.map(x => x.c + x.o)));
   const ih = H - pb - pt0, sw = (W - pl - 6) / 6, bw = Math.min(30, sw * .56), Y = v => pt0 + ih - v / top * ih;
   let s = '';
@@ -1114,18 +1197,28 @@ function drawBars() {
     s += '<rect data-i="' + i + '" x="' + (cx - sw / 2) + '" y="0" width="' + sw + '" height="' + (H - pb) + '" fill="transparent" style="cursor:pointer"/>';
   });
   const svg = $('#bars'); svg.innerHTML = s;
-  const show = i => { const x = data[i], mm = +x.k.slice(5); $('#bars-info').innerHTML = '<b>' + MONL[mm - 1] + ' ' + x.k.slice(0, 4) + '</b> · Recharges ' + nf(x.c, 2) + ' · Autres ' + nf(x.o, 2) + ' · Total <b>' + nf(x.c + x.o, 2) + '</b>'; };
+  const show = i => { const x = data[i], mm = +x.k.slice(5); $('#bars-info').innerHTML = '<b>' + MONL[mm - 1] + ' ' + x.k.slice(0, 4) + '</b> · ' + (ice() ? 'Carburant' : 'Recharges') + ' ' + nf(x.c, 2) + ' · Autres ' + nf(x.o, 2) + ' · Total <b>' + nf(x.c + x.o, 2) + '</b>'; };
   svg.querySelectorAll('rect[data-i]').forEach(r => { r.onclick = () => show(+r.dataset.i); r.onmouseenter = () => show(+r.dataset.i); });
   show(5);
 }
+function topPlace() {
+  const c = {}, nm = {}; entries.filter(e => isCharge(e) && !isTesla(e) && e.location).forEach(e => { const k = e.location.trim().toLowerCase(); c[k] = (c[k] || 0) + 1; nm[k] = nm[k] || e.location.trim(); });
+  const ks = Object.keys(c).sort((a, b) => c[b] - c[a]); return ks.length ? { key: ks[0], name: nm[ks[0]] } : null;
+}
 function drawDonut(list) {
-  const g = { home: 0, sc: 0, pub: 0, oth: 0 }, rt = { home: [0, 0], sc: [0, 0], pub: [0, 0] };
-  list.forEach(e => { const k = isCharge(e) ? net(e) : 'oth'; g[k] += e.amount; if (isCharge(e) && e.kwh > 0) { rt[k][0] += e.amount; rt[k][1] += e.kwh; } });
-  const tot = sum(Object.keys(g), k => g[k]), R = 54, C = 2 * Math.PI * R; let off = 0, s = '<circle cx="75" cy="75" r="' + R + '" fill="none" stroke="var(--card2)" stroke-width="18"/>';
-  if (tot > 0) Object.keys(g).forEach(k => { if (g[k] <= 0) return; const len = g[k] / tot * C, gap = Object.keys(g).filter(x => g[x] > 0).length > 1 ? 3 : 0; s += '<circle cx="75" cy="75" r="' + R + '" fill="none" stroke="' + NET[k][1] + '" stroke-width="18" stroke-dasharray="' + Math.max(len - gap, .1).toFixed(2) + ' ' + C.toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 75 75)"/>'; off += len; });
-  s += '<text x="75" y="73" text-anchor="middle" font-family="var(--f-d)" font-weight="700" font-size="19" fill="var(--fg)">' + nf(tot, tot >= 1000 ? 0 : 0) + '</text><text x="75" y="90" text-anchor="middle" class="ax">CHF</text>';
+  const tp = topPlace();
+  const CAT = { top: [tp ? tp.name : '', 'var(--c-home)'], sc: ['Supercharger', 'var(--c-sc)'], div: ['Divers', 'var(--c-pub)'], oth: ['Autres frais', 'var(--c-oth)'] };
+  const g = { top: 0, sc: 0, div: 0, oth: 0 }, rt = { top: [0, 0], sc: [0, 0], div: [0, 0], oth: [0, 0] };
+  list.forEach(e => {
+    const k = !isCharge(e) ? 'oth' : isTesla(e) ? 'sc' : (tp && String(e.location || '').trim().toLowerCase() === tp.key) ? 'top' : 'div';
+    g[k] += e.amount; if (isCharge(e) && e.kwh > 0) { rt[k][0] += e.amount; rt[k][1] += e.kwh; }
+  });
+  const keys = Object.keys(g).filter(k => g[k] > 0);
+  const tot = sum(keys, k => g[k]), R = 54, C = 2 * Math.PI * R; let off = 0, s = '<circle cx="75" cy="75" r="' + R + '" fill="none" stroke="var(--card2)" stroke-width="18"/>';
+  if (tot > 0) keys.forEach(k => { const len = g[k] / tot * C, gap = keys.length > 1 ? 3 : 0; s += '<circle cx="75" cy="75" r="' + R + '" fill="none" stroke="' + CAT[k][1] + '" stroke-width="18" stroke-dasharray="' + Math.max(len - gap, .1).toFixed(2) + ' ' + C.toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 75 75)"/>'; off += len; });
+  s += '<text x="75" y="73" text-anchor="middle" font-family="var(--f-d)" font-weight="700" font-size="19" fill="var(--fg)">' + nf(tot, 0) + '</text><text x="75" y="90" text-anchor="middle" class="ax">CHF</text>';
   $('#donut').innerHTML = s;
-  $('#donut-l').innerHTML = tot > 0 ? Object.keys(g).filter(k => g[k] > 0).map(k => '<div><span class="dot" style="background:' + NET[k][1] + '"></span><span class="n">' + NET[k][0] + (rt[k] && rt[k][1] ? ' <small>' + nf(rt[k][0] / rt[k][1], 3) + '</small>' : '') + '</span><b class="num">' + nf(g[k] / tot * 100, 0) + ' %</b></div>').join('') : '<div class="mut">Aucune dépense sur cette période.</div>';
+  $('#donut-l').innerHTML = tot > 0 ? keys.map(k => '<div><span class="dot" style="background:' + CAT[k][1] + '"></span><span class="n">' + esc(CAT[k][0]) + (rt[k][1] ? ' <small>' + nf(rt[k][0] / rt[k][1], 3) + '</small>' : '') + '</span><b class="num">' + nf(g[k] / tot * 100, 0) + ' %</b></div>').join('') : '<div class="mut">Aucune dépense sur cette période.</div>';
 }
 function drawLine(list, m) {
   const pts = list.filter(e => e.kwh > 0 && e.amount > 0).sort((a, b) => a.date.localeCompare(b.date)).map(e => ({ d: e.date, v: e.amount / e.kwh }));
@@ -1145,16 +1238,18 @@ function drawLine(list, m) {
 }
 function drawRank(list) {
   const g = {}; list.filter(e => e.kwh > 0 && e.amount > 0).forEach(e => { const k = e.location.trim(); (g[k] = g[k] || { n: 0, k: 0, c: 0, e }); g[k].n++; g[k].k += e.kwh; g[k].c += e.amount; });
-  const rows = Object.keys(g).map(k => ({ k, n: g[k].n, kwh: g[k].k, rate: g[k].c / g[k].k, e: g[k].e })).sort((a, b) => a.rate - b.rate).slice(0, 7);
+  const all0 = Object.keys(g).map(k => ({ k, n: g[k].n, kwh: g[k].k, rate: g[k].c / g[k].k, e: g[k].e }));
+  const cheapest = all0.length > 1 ? all0.reduce((a, b) => b.rate < a.rate ? b : a) : null;
+  const rows = all0.sort((a, b) => b.kwh - a.kwh).slice(0, 7);
   const box = $('#rank'), note = $('#rank-note');
-  if (!rows.length) { box.innerHTML = '<div class="mut">Ajoutez des recharges avec kWh et montant pour comparer vos stations.</div>'; note.textContent = ''; return; }
-  const mx = Math.max.apply(null, rows.map(r => r.rate));
-  box.innerHTML = rows.map((r, i) => '<div class="rk"><div class="top2"><span>' + esc(r.k) + (i === 0 && rows.length > 1 ? '<span class="tag">Le moins cher</span>' : '') + '</span><span class="num">' + nf(r.rate, 3) + '</span></div><div class="bg"><div class="fg" style="width:' + Math.max(5, r.rate / mx * 100) + '%;background:' + colFor(r.e) + '"></div></div><div class="info" style="margin:3px 0 0">' + r.n + ' recharge' + (r.n > 1 ? 's' : '') + ' · ' + nf(r.kwh, 0) + ' kWh</div></div>').join('');
-  const all = list.filter(e => e.kwh > 0 && e.amount > 0), best = rows[0].rate, sv = sum(all, e => e.amount) - sum(all, e => e.kwh) * best;
-  const h = all.filter(e => net(e) === 'home'), s = all.filter(e => net(e) === 'sc');
+  if (!rows.length) { box.innerHTML = '<div class="mut">Ajoutez des entrées avec ' + U() + ' et montant pour comparer vos stations.</div>'; note.textContent = ''; return; }
+  const mx = Math.max.apply(null, rows.map(r => r.kwh));
+  box.innerHTML = rows.map(r => '<div class="rk"><div class="top2"><span>' + esc(r.k) + (cheapest && r.k === cheapest.k ? '<span class="tag">Le moins cher</span>' : '') + '</span><span class="num">' + nf(r.rate, 3) + '<small class="mut" style="font-family:var(--f-b);font-weight:500;font-size:11px;margin-left:3px">' + PU() + '</small></span></div><div class="bg"><div class="fg" style="width:' + Math.max(4, r.kwh / mx * 100) + '%;background:' + colFor(r.e) + '"></div></div><div class="info" style="margin:3px 0 0">' + r.n + (ice() ? ' plein' : ' recharge') + (r.n > 1 ? 's' : '') + ' · ' + nf(r.kwh, 1) + ' ' + U() + '</div></div>').join('');
+  const all = list.filter(e => e.kwh > 0 && e.amount > 0), best = cheapest ? cheapest.rate : rows[0].rate, sv = sum(all, e => e.amount) - sum(all, e => e.kwh) * best;
+  const h = all.filter(e => net(e) === 'home'), sc = all.filter(isTesla);
   let t = '';
-  if (h.length && s.length) { const rh = sum(h, e => e.amount) / sum(h, e => e.kwh), rs = sum(s, e => e.amount) / sum(s, e => e.kwh); if (rs > rh) t += 'Recharger à domicile coûte ' + nf((1 - rh / rs) * 100, 0) + ' % de moins qu\'au Supercharger. '; }
-  if (sv > 1) t += 'Au tarif de « ' + rows[0].k + ' », ces kWh auraient coûté ' + nf(sv, 2) + ' CHF de moins.';
+  if (!ice() && h.length && sc.length) { const rh = sum(h, e => e.amount) / sum(h, e => e.kwh), rs = sum(sc, e => e.amount) / sum(sc, e => e.kwh); if (rs > rh) t += 'Recharger à domicile coûte ' + nf((1 - rh / rs) * 100, 0) + ' % de moins qu\'au Supercharger. '; }
+  if (cheapest && sv > 1) t += 'Au tarif de « ' + cheapest.k + ' », ces ' + U() + ' auraient coûté ' + nf(sv, 2) + ' CHF de moins.';
   note.innerHTML = t ? '<b>' + esc(t) + '</b>' : '';
 }
 
@@ -1169,7 +1264,6 @@ function renderSettings() {
   applySettingsTabs();
   const mdl = modelName();
   $('#st-veh-title').textContent = mdl + ' et budget';
-  $('#st-cons-lab').textContent = 'Consommation ' + mdl;
   $('#c-model').value = mdl;
   document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === cfg.mode));
   $('#swatches').innerHTML = ACCENTS.map(c => '<button class="sw' + (c.toLowerCase() === cfg.accent.toLowerCase() ? ' on' : '') + '" data-c="' + c + '" style="background:' + c + '" aria-label="Couleur ' + c + '"></button>').join('');
@@ -1178,17 +1272,32 @@ function renderSettings() {
   $('#c-budget-prev').checked = !!cfg.budgetPrevMonth;
   $('#c-budget').value = cfg.budget;
   $('#c-budget').disabled = !!cfg.budgetPrevMonth;
-  $('#budget-prev-val').textContent = nf(prev, 2) + ' CHF';
-  $('#c-cons').value = cfg.cons; $('#c-lper').value = cfg.lper; $('#c-fuel').value = cfg.fuel;
+  $('#budget-prev-val').textContent = nf(prev, 0) + ' CHF (arrondi à 5 CHF)';
+  document.querySelectorAll('#c-vehicle button').forEach(b => b.classList.toggle('on', b.dataset.v === (ice() ? 'ice' : 'ev')));
+  $('#c-compare').checked = !!cfg.compare;
+  $('#st-cmp-d').textContent = ice() ? 'Compare avec une voiture électrique' : 'Compare avec une voiture thermique';
+  $('#st-cons-lab').textContent = 'Consommation ' + mdl; $('#c-cons-u').textContent = CU(); $('#c-cons').value = ownCons();
+  $('#row-alt1').hidden = $('#row-alt2').hidden = !cfg.compare;
+  $('#alt1-lab').textContent = ice() ? 'Voiture électrique de référence' : 'Voiture essence de référence';
+  $('#alt1-d').textContent = 'Pour calculer l\'économie réalisée'; $('#alt1-u').textContent = ice() ? 'kWh/100' : 'L/100';
+  $('#alt2-lab').textContent = ice() ? 'Prix de l\'électricité' : 'Prix de l\'essence'; $('#alt2-u').textContent = ice() ? 'CHF/kWh' : 'CHF/L';
+  $('#c-alt1').value = cfg[KEYS().a1]; $('#c-alt2').value = cfg[KEYS().a2];
   $('#count-s').textContent = entries.length + ' entrée' + (entries.length > 1 ? 's' : '');
 }
 
 /* ---------- Ajout / modification ---------- */
 function buildCatSeg() {
-  $('#f-cat').innerHTML = CATS.map(c => '<button type="button" data-c="' + c + '" class="' + (c === addCat ? 'on' : '') + '">' + c + '</button>').join('');
+  $('#f-cat').innerHTML = CATS.map(c => '<button type="button" data-c="' + c + '" class="' + (c === addCat ? 'on' : '') + '">' + catLab(c) + '</button>').join('');
   $('#f-cat').querySelectorAll('button').forEach(b => b.onclick = () => { addCat = b.dataset.c; buildCatSeg(); });
   const chg = addCat === 'Recharge';
   $('#f-energy').hidden = !chg; $('#f-amt-only').hidden = chg; $('#f-presets').hidden = !chg || !!editId;
+  $('#f-kwh-l').textContent = U(); $('#f-rate-l').textContent = PU();
+  $('#f-loc').placeholder = ice() ? 'Migrol, Avia…' : 'Domicile, Supercharger…';
+  monthsHint();
+}
+function monthsHint() {
+  const h = $('#f-months-hint'), chg = addCat === 'Recharge', n = Math.max(1, Math.round(parseFloat($('#f-months').value) || 1)), a = parseFloat($('#f-amt2').value) || 0;
+  h.hidden = chg || n < 2 || a <= 0; if (!h.hidden) h.textContent = '≈ ' + nf(a / n, 2) + ' CHF par mois pendant ' + n + ' mois (visible dans Stats avec « Répartir »).';
 }
 function openAdd(id, preset) {
   editId = id || null; touched = 'amt';
@@ -1199,10 +1308,11 @@ function openAdd(id, preset) {
   $('#f-date').value = e ? e.date : today(); $('#f-loc').value = e ? e.location : (preset ? preset.location : '');
   $('#f-kwh').value = e && e.kwh ? e.kwh : ''; $('#f-amt').value = e && isCharge(e) ? e.amount : ''; $('#f-amt2').value = e && !isCharge(e) ? e.amount : '';
   $('#f-rate').value = e && e.kwh > 0 && e.amount > 0 ? (e.amount / e.kwh).toFixed(3) : (preset && preset.kwh > 0 ? (preset.amount / preset.kwh).toFixed(3) : '');
+  $('#f-months').value = e && e.months > 1 ? e.months : 1;
   if (preset && !e) touched = 'rate';
   const seen = {}, rec = [];
   entries.slice().sort((a, b) => b.date.localeCompare(a.date)).forEach(x => { if (isCharge(x) && !seen[x.location] && rec.length < 5) { seen[x.location] = 1; rec.push(x); } });
-  $('#f-presets').innerHTML = rec.map((x, i) => '<button type="button" class="qbtn" data-i="' + i + '"><span class="qi" style="--c:' + colFor(x) + '">' + ic(icoFor(x)) + '</span><span>' + esc(x.location) + '<br><small>' + (x.kwh > 0 ? nf(x.amount / x.kwh, 3) + ' /kWh' : '') + '</small></span></button>').join('');
+  $('#f-presets').innerHTML = rec.map((x, i) => '<button type="button" class="qbtn" data-i="' + i + '"><span class="qi" style="--c:' + colFor(x) + '">' + ic(icoFor(x)) + '</span><span>' + esc(x.location) + '<br><small>' + (x.kwh > 0 ? nf(x.amount / x.kwh, 3) + ' /' + U() : '') + '</small></span></button>').join('');
   $('#f-presets').querySelectorAll('button').forEach(b => b.onclick = () => { const x = rec[+b.dataset.i]; $('#f-loc').value = x.location; if (x.kwh > 0) { $('#f-rate').value = (x.amount / x.kwh).toFixed(3); touched = 'rate'; calc(); } $('#f-kwh').focus(); });
   const uniq = {}; entries.forEach(x => uniq[x.location] = 1); $('#places').innerHTML = Object.keys(uniq).slice(0, 60).map(l => '<option value="' + esc(l) + '">').join('');
   buildCatSeg(); openSheet('#sh-add');
@@ -1216,7 +1326,9 @@ function submitForm(ev) {
   ev.preventDefault();
   const chg = addCat === 'Recharge', kwh = chg ? (parseFloat($('#f-kwh').value) || 0) : 0, amount = parseFloat(chg ? $('#f-amt').value : $('#f-amt2').value) || 0;
   if (amount <= 0) { toast('Indiquez un montant en CHF.'); return; }
-  const e = { id: editId || uid('man'), date: $('#f-date').value || today(), category: addCat, location: $('#f-loc').value.trim() || (chg ? 'Recharge' : addCat), kwh: Number(kwh.toFixed(2)), amount: Number(amount.toFixed(2)), source: 'Manuel' };
+  const e = { id: editId || uid('man'), date: $('#f-date').value || today(), category: addCat, location: $('#f-loc').value.trim() || catLab(addCat), kwh: Number(kwh.toFixed(2)), amount: Number(amount.toFixed(2)), source: 'Manuel' };
+  const mo = Math.max(1, Math.min(60, Math.round(parseFloat($('#f-months').value) || 1)));
+  if (!chg && mo > 1) e.months = mo;
   if (editId) { const i = entries.findIndex(x => x.id === editId); if (i > -1) { e.source = entries[i].source || 'Manuel'; entries[i] = e; } toast('Entrée modifiée.'); }
   else {
     const dupe = entries.some(x => fingerprint(x) === fingerprint(e));
@@ -1249,7 +1361,7 @@ function setupImport(headers, rows) {
   imp.headers = headers; imp.rows = rows;
   const d = pickCol(headers, ['ChargeStartDateTime', 'ChargeStartDate', 'Started At (CET)', 'Started At', 'Date', 'Time', 'Heure', 'Jour']) || headers[0] || '';
   const a = pickCol(headers, ['Total Inc. VAT', 'Total Exc. VAT', 'Cost', 'Montant (CHF)', 'Montant', 'Amount', 'Total', 'Prix', 'CHF'], [d]);
-  const k = pickCol(headers, ['QuantityBase', 'kWh', 'Energy Used (kWh)', 'Energy Added (kWh)', 'Énergie (kWh)', 'Energy'], [d, a]);
+  const k = pickCol(headers, ['QuantityBase', 'kWh', 'Energy Used (kWh)', 'Energy Added (kWh)', 'Énergie (kWh)', 'Energy', 'Litres', 'Liters', 'Volume', 'Quantité'], [d, a]);
   const l = pickCol(headers, ['SiteLocationName', 'Saved Location', 'Location', 'ChargeLocation', 'Station', 'Lieu', 'Description'], [d, a, k]);
   fillSel('#m-date', headers, d, false); fillSel('#m-amt', headers, a, true); fillSel('#m-kwh', headers, k, true); fillSel('#m-loc', headers, l, true);
   $('#imp-step1').hidden = true; $('#imp-step2').hidden = false; previewImport();
@@ -1306,8 +1418,8 @@ function exportJson() { toast(download(snapshot(), 'mon-cockpit_' + today() + '.
 function exportCsv() {
   if (!entries.length) return toast('Rien à exporter.');
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  const rows = entries.slice().sort((a, b) => a.date.localeCompare(b.date)).map(e => [e.date, q(e.category), q(e.location), e.kwh || '', e.kwh > 0 ? (e.amount / e.kwh).toFixed(3) : '', e.amount.toFixed(2), q(e.source || '')].join(';'));
-  toast(download('\uFEFF' + ['Date;Catégorie;Lieu;kWh;CHF/kWh;Montant CHF;Source'].concat(rows).join('\r\n'), 'mon-cockpit_' + today() + '.csv', 'text/csv;charset=utf-8') ? 'CSV exporté.' : 'Export indisponible ici.');
+  const rows = entries.slice().sort((a, b) => a.date.localeCompare(b.date)).map(e => [e.date, q(e.category), q(e.location), e.kwh || '', e.kwh > 0 ? (e.amount / e.kwh).toFixed(3) : '', e.amount.toFixed(2), q(e.source || ''), e.months > 1 ? e.months : ''].join(';'));
+  toast(download('\uFEFF' + ['Date;Catégorie;Lieu;' + U() + ';' + PU() + ';Montant CHF;Source;Mois'].concat(rows).join('\r\n'), 'mon-cockpit_' + today() + '.csv', 'text/csv;charset=utf-8') ? 'CSV exporté.' : 'Export indisponible ici.');
 }
 function copyJson() {
   const t = snapshot();
@@ -1356,8 +1468,12 @@ function bind() {
     renderSettings();
     toast(cfg.budgetPrevMonth ? 'Budget calé sur le mois précédent.' : 'Budget manuel activé.');
   };
-  [['#c-cons', 'cons'], ['#c-lper', 'lper'], ['#c-fuel', 'fuel']].forEach(x => $(x[0]).onchange = e => { const v = parseFloat(e.target.value); if (v >= 0) { cfg[x[1]] = v; saveCfg(); toast('Réglage enregistré.'); } });
+  [['#c-cons', 'own'], ['#c-alt1', 'a1'], ['#c-alt2', 'a2']].forEach(x => $(x[0]).onchange = e => { const v = parseFloat(e.target.value); if (v >= 0) { cfg[KEYS()[x[1]]] = v; saveCfg(); renderAll(); toast('Réglage enregistré.'); } });
+  document.querySelectorAll('#c-vehicle button').forEach(b => b.onclick = () => { cfg.vehicle = b.dataset.v; reseedIfDemo(); save(); saveCfg(); renderAll(); toast(ice() ? 'Suivi thermique : litres et CHF/L.' : 'Suivi électrique : kWh et CHF/kWh.'); });
+  $('#c-compare').onchange = e => { cfg.compare = !!e.target.checked; saveCfg(); renderAll(); };
+  $('#c-spread').onchange = e => { cfg.spread = !!e.target.checked; saveCfg(); renderAll(); toast(cfg.spread ? 'Dépenses réparties sur leur durée.' : 'Répartition désactivée.'); };
   $('#form').onsubmit = submitForm; $('#f-del').onclick = deleteOne;
+  $('#f-months').oninput = monthsHint; $('#f-amt2').oninput = monthsHint;
   $('#f-kwh').oninput = calc; $('#f-rate').oninput = () => { touched = 'rate'; calc(); }; $('#f-amt').oninput = () => { touched = 'amt'; calc(); };
   $('#btn-imp').onclick = () => { $('#imp-step1').hidden = false; $('#imp-step2').hidden = true; openSheet('#sh-imp'); };
   $('#pv-tesla').onclick = () => { imp.provider = 'Tesla'; $('#imp-file').click(); };
@@ -1370,6 +1486,7 @@ function bind() {
   $('#btn-rm-demo').onclick = () => { dropDemo(); save(); renderAll(); toast('Données d\'exemple retirées.'); };
   $('#btn-help').onclick = openWelcome;
   $('#welcome-ok').onclick = saveAndCloseWelcome;
+  document.querySelectorAll('#w-veh button').forEach(b => b.onclick = () => { wVeh = b.dataset.v; wRefresh(); });
   $('#btn-wipe').onclick = () => { $('#wipe-p').textContent = entries.length ? 'Les ' + entries.length + ' entrées enregistrées sur cet appareil seront définitivement supprimées. Pensez à exporter une sauvegarde avant.' : 'Il n\'y a aucune entrée à effacer.'; openSheet('#sh-wipe'); };
   $('#wipe-no').onclick = () => closeSheet('#sh-wipe');
   $('#wipe-yes').onclick = () => { entries = []; save(); closeSheet('#sh-wipe'); renderAll(); toast('Toutes les données ont été effacées.'); };
@@ -1440,7 +1557,7 @@ route = function () {
 function boltFx(kwh) {
   if (RM) return;
   const d = document.createElement('div'); d.className = 'fx-bolt';
-  d.innerHTML = '<div class="fx-card"><svg class="fx-batt" viewBox="0 0 64 100"><rect x="22" y="2" width="20" height="8" rx="3" fill="var(--line)"/><rect x="6" y="10" width="52" height="86" rx="12" fill="var(--card)" stroke="var(--good)" stroke-width="3"/><clipPath id="bc"><rect x="9" y="13" width="46" height="80" rx="9"/></clipPath><g clip-path="url(#bc)"><rect class="fx-fill" x="9" y="13" width="46" height="80" fill="var(--good)" opacity=".85"/></g><path class="fx-bz" d="M36 24L20 56h12l-4 22 18-34H33z" fill="#fff"/></svg><div class="fx-t">+' + nf(kwh, 1) + '<small>kWh</small></div></div>';
+  d.innerHTML = '<div class="fx-card"><svg class="fx-batt" viewBox="0 0 64 100"><rect x="22" y="2" width="20" height="8" rx="3" fill="var(--line)"/><rect x="6" y="10" width="52" height="86" rx="12" fill="var(--card)" stroke="var(--good)" stroke-width="3"/><clipPath id="bc"><rect x="9" y="13" width="46" height="80" rx="9"/></clipPath><g clip-path="url(#bc)"><rect class="fx-fill" x="9" y="13" width="46" height="80" fill="var(--good)" opacity=".85"/></g><path class="fx-bz" d="M36 24L20 56h12l-4 22 18-34H33z" fill="#fff"/></svg><div class="fx-t">+' + nf(kwh, 1) + '<small>' + U() + '</small></div></div>';
   document.body.appendChild(d); setTimeout(() => d.remove(), 2050);
 }
 function confetti() {
@@ -1479,7 +1596,7 @@ renderAll = function () {
     const ch = added.filter(e => isCharge(e) && e.kwh > 0);
     if (ch.length) boltFx(ch.reduce((s, e) => s + e.kwh, 0));
     const br = bestRate();
-    if (ch.length && br !== null && prevMin !== null && br < prevMin - 0.0005) { setTimeout(confetti, 500); toast('Nouveau record : ' + nf(br, 3) + ' CHF/kWh'); }
+    if (ch.length && br !== null && prevMin !== null && br < prevMin - 0.0005) { setTimeout(confetti, 500); toast('Nouveau record : ' + nf(br, 3) + ' ' + PU()); }
     else if (prevOver === true && !monthOver() && (added.length || Object.keys(ghosts).some(id => !ids.has(id)))) { setTimeout(confetti, 300); toast('De retour sous le budget.'); }
   }
   prevIds = ids; prevMin = bestRate(); prevOver = monthOver(); firstRender = false;
