@@ -1,17 +1,15 @@
 {
   "name": "Mon Cockpit",
   "short_name": "Mon Cockpit",
-  "description": "Suivi des dépenses mensuelles, recharges et coûts au kilomètre",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#0A0E14",
   "theme_color": "#0A0E14",
   "icons": [
     {
-      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%23E82127'/><path d='M280 72L120 288h128l-24 152 168-216H264z' fill='none' stroke='%23FFFFFF' stroke-width='36' stroke-linecap='round' stroke-linejoin='round'/></svg>",
-      "sizes": "192x192 512x512",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23E82127'/%3E%3Cpath d='M280 70L110 290h130l-20 152 180-220H270z' fill='%23fff'/%3E%3C/svg%3E",
+      "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
