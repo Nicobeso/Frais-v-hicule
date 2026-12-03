@@ -248,6 +248,11 @@ label.f { display: grid; gap: 6px; font-size: 12px; color: var(--mut); font-weig
 }
 .fab .ic { width: 26px; height: 26px; stroke-width: 2.4; }
 .fab:active { transform: scale(.94); }
+.majbar { position: fixed; left: 12px; right: 12px; bottom: calc(64px + 14px + env(safe-area-inset-bottom, 0px)); z-index: 150; max-width: 616px; margin: 0 auto; background: var(--accent); color: var(--on-accent); border-radius: 18px; padding: 14px; box-shadow: var(--shadow); display: none; font-size: 14px; font-weight: 600; }
+.majbar.on { display: block; }
+.majbar-btns { display: flex; gap: 8px; margin-top: 10px; }
+.majbar button { flex: 1; border: none; border-radius: 12px; padding: 11px; font-weight: 800; font-size: 14px; background: var(--card); color: var(--fg); font-family: inherit; }
+.majbar button.alt { background: transparent; color: inherit; border: 1px solid currentColor; }
 .selbar {
   position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 41;
   padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
@@ -641,6 +646,7 @@ html, body { overflow-x: hidden; }
       <div class="card">
         <h2>Version <small id="ver-date"></small></h2>
         <div class="ver"><span class="ver-n num" id="ver-now"></span><span class="ver-s" id="ver-state">Version installée sur cet appareil</span></div>
+        <div class="ver-s" id="ver-cache" style="margin:-4px 0 12px"></div>
         <div class="acts">
           <button class="act" id="btn-checkupd"><span>Vérifier les mises à jour<small>Compare avec la dernière version en ligne</small></span><svg class="ic" viewBox="0 0 24 24"><path d="M3 12a9 9 0 019-9 9 9 0 016.4 2.6L21 8M21 3v5h-5M21 12a9 9 0 01-9 9 9 9 0 01-6.4-2.6L3 16M3 21v-5h5"/></svg></button>
           <button class="act" id="btn-forceupd"><span>Sauvegarder et forcer la mise à jour<small>Exporte d’abord le JSON, puis recharge la dernière version</small></span><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>
@@ -665,6 +671,10 @@ html, body { overflow-x: hidden; }
 <nav class="nav" aria-label="Navigation principale">
   <div class="nav-in" id="nav"></div>
 </nav>
+<div class="majbar" id="maj-banner" role="alert">
+  <div>🆕 Une nouvelle version est prête. Tes données seront sauvegardées dans un fichier juste avant la mise à jour.</div>
+  <div class="majbar-btns"><button id="maj-ok">Sauvegarder et mettre à jour</button><button class="alt" id="maj-plus-tard">Plus tard</button></div>
+</div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <!-- Feuille : guide de première ouverture -->
@@ -817,8 +827,12 @@ html, body { overflow-x: hidden; }
 
 /* ---------- Constantes & état ---------- */
 const KEY = 'myc_entries_final_v11';
-const APP_VERSION = '14.0.0', APP_DATE = '2026-12-03', SEENKEY = 'myc_seen_version';
+const APP_VERSION = '14.1.0', APP_DATE = '2026-12-03', SEENKEY = 'myc_seen_version';
 const CHANGELOG = [
+  { v: '14.1.0', d: '3 déc. 2026', t: [
+    ['Mise à jour avec sauvegarde', 'Quand une nouvelle version est prête, un bandeau vous propose de sauvegarder vos données dans un fichier puis de mettre à jour. Rien ne s\'applique sans votre accord.'],
+    ['Cache visible', 'Réglages > À propos indique le mode (appli installée ou navigateur) et le cache actif.'],
+    ['Nouvelle icône', 'L\'icône de l\'application reprend le logo rouge de l\'en-tête.']] },
   { v: '14.0.0', d: '3 déc. 2026', t: [
     ['Compteur plus parlant', 'L\'aiguille compare vos dépenses du mois à celles du mois dernier à la même date. 100 % marque le début de la zone rouge.'],
     ['Stats : choisissez le mois', 'Un sélecteur de mois (flèches ou liste) permet de revoir n\'importe quel mois passé.'],
@@ -1874,6 +1888,9 @@ function launchCompare(cb) {
 /* ---------- Version, nouveautés, mise à jour ---------- */
 function renderVersion() {
   $('#ver-now').textContent = 'v' + APP_VERSION;
+  const inst = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  const vc = $('#ver-cache'); vc.textContent = 'Mode : ' + (inst ? 'application installée' : 'navigateur') + ' · cache : …';
+  if (window.caches && caches.keys) caches.keys().then(k => { vc.textContent = 'Mode : ' + (inst ? 'application installée' : 'navigateur') + ' · cache : ' + (k.length ? k.join(', ') : 'aucun'); }).catch(() => {});
   const p = APP_DATE.split('-').map(Number); $('#ver-date').textContent = p[2] + ' ' + MON[p[1] - 1] + ' ' + p[0];
 }
 function openNews(seen, all) {
@@ -1917,6 +1934,31 @@ async function forceUpdate() {
   setTimeout(() => { const u = appUrl().replace(/([?&])u=\d+&?/, '$1').replace(/[?&]$/, ''); location.replace(u + (u.indexOf('?') > -1 ? '&' : '?') + 'u=' + Date.now() + location.hash); }, 900);
 }
 
+/* ---------- Mise à jour du service worker (bandeau + sauvegarde) ---------- */
+let swAttente = null, swRecharge = false;
+function majDispo(sw) { swAttente = sw; $('#maj-banner').classList.add('on'); }
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').then(function (reg) {
+      window.__swReg = reg;
+      if (reg.waiting && navigator.serviceWorker.controller) majDispo(reg.waiting);
+      reg.addEventListener('updatefound', function () {
+        const n = reg.installing; if (!n) return;
+        n.addEventListener('statechange', function () { if (n.state === 'installed' && navigator.serviceWorker.controller) majDispo(n); });
+      });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update().catch(function () {}); });
+    }).catch(function () {});
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', function () { if (swRecharge) location.reload(); });
+}
+$('#maj-ok').onclick = function () {
+  const real = entries.filter(e => !e.demo).length;
+  if (real) { const ok = download(snapshot(), 'mon-cockpit_avant-maj_' + today() + '.json', 'application/json'); if (ok) markBackup(); }
+  swRecharge = true;
+  setTimeout(function () { if (swAttente) swAttente.postMessage('SKIP_WAITING'); else location.reload(); }, real ? 1500 : 100);
+};
+$('#maj-plus-tard').onclick = function () { $('#maj-banner').classList.remove('on'); };
+
 function splash() {
   try { if (RM || sessionStorage.getItem('myc_splash')) return; sessionStorage.setItem('myc_splash', '1'); } catch (e) { if (RM) return; }
   splashOn = true;
@@ -1933,5 +1975,4 @@ setTimeout(() => launchCompare(maybeNews), splashOn ? 1700 : 500);
 })();
 </script>
 
-<script>if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
 </body></html>
