@@ -1,4 +1,4 @@
-const CACHE = 'cockpit-v14-1';
+const CACHE = 'cockpit-v14-2';
 const FICHIERS = ['./', './index.html', './manifest.webmanifest', './logo-192.png', './logo-512.png'];
 
 self.addEventListener('install', function (e) {

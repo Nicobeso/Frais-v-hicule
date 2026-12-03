@@ -511,7 +511,7 @@ html, body { overflow-x: hidden; }
       <label class="mnsel"><select id="mn-sel" aria-label="Mois affiché"></select></label>
       <button type="button" id="mn-next" aria-label="Mois suivant"><svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <label class="card checkrow spreadrow" for="c-spread"><input type="checkbox" id="c-spread"><span><b>Répartir les dépenses hors recharges</b><small>Assurance, pneus, entretien… étalés sur le nombre de mois indiqué à la saisie.</small></span></label>
+    <label class="card checkrow spreadrow" for="c-spread"><input type="checkbox" id="c-spread"><span><b>Répartir les dépenses hors recharges</b><small>Décoché : les cartes ne comptent que les recharges. Coché : elles incluent toutes les catégories (assurance, pneus, entretien…), étalées sur leur durée.</small></span></label>
     <div class="grid2">
       <div class="tile"><div class="lab">Total dépensé</div><div class="v" id="s-total">0</div><div class="s" id="s-total-s"></div></div>
       <div class="tile"><div class="lab" id="s-kwh-l">Énergie</div><div class="v" id="s-kwh">0</div><div class="s" id="s-kwh-s"></div></div>
@@ -827,8 +827,11 @@ html, body { overflow-x: hidden; }
 
 /* ---------- Constantes & état ---------- */
 const KEY = 'myc_entries_final_v11';
-const APP_VERSION = '14.1.0', APP_DATE = '2026-12-03', SEENKEY = 'myc_seen_version';
+const APP_VERSION = '14.2.0', APP_DATE = '2026-12-03', SEENKEY = 'myc_seen_version';
 const CHANGELOG = [
+  { v: '14.2.0', d: '3 déc. 2026', t: [
+    ['Stats : recharges seulement', 'Les 4 premières cartes (total, énergie, prix moyen, coût aux 100 km) ne comptent plus que les recharges.'],
+    ['Répartir = tout compter', 'En cochant « Répartir les dépenses », ces cartes incluent aussi toutes les autres catégories (assurance, entretien…), étalées sur leur durée.']] },
   { v: '14.1.0', d: '3 déc. 2026', t: [
     ['Mise à jour avec sauvegarde', 'Quand une nouvelle version est prête, un bandeau vous propose de sauvegarder vos données dans un fichier puis de mettre à jour. Rien ne s\'applique sans votre accord.'],
     ['Cache visible', 'Réglages > À propos indique le mode (appli installée ou navigateur) et le cache actif.'],
@@ -1363,9 +1366,9 @@ function niceMax(v) { if (v <= 0) return 3; const raw = v / 3, p = Math.pow(10, 
 function renderStats() {
   document.querySelectorAll('#period button').forEach(b => b.classList.toggle('on', b.dataset.p === period));
   renderMonthNav();
-  const list = periodList(), m = metrics(list);
+  const list = periodList(), tl = cfg.spread ? list : list.filter(isCharge), m = metrics(tl);
   const lbl = { month: period === 'month' && smonth() !== curMonth() ? mLabel(smonth()).toLowerCase() : 'ce mois', '30d': '30 derniers jours', year: 'cette année', all: 'depuis le début' }[period];
-  setV('#s-total', m.total, 2, 'CHF'); $('#s-total-s').textContent = list.length + ' entrée' + (list.length > 1 ? 's' : '') + ' · ' + lbl;
+  setV('#s-total', m.total, 2, 'CHF'); $('#s-total-s').textContent = tl.length + ' entrée' + (tl.length > 1 ? 's' : '') + ' · ' + lbl + (cfg.spread ? ' · toutes dépenses' : ' · recharges');
   setV('#s-kwh', m.kwh, 1, U()); $('#s-kwh-s').textContent = m.km > 0 ? '≈ ' + nf(m.km, 0) + ' km' : '';
   setV('#s-rate', m.rate, 3, 'CHF'); $('#s-rate-s').textContent = m.rates.length ? 'min ' + nf(Math.min.apply(null, m.rates), 3) + ' · max ' + nf(Math.max.apply(null, m.rates), 3) : '';
   setV('#s-100', m.rate * ownCons(), 2, 'CHF'); $('#s-100-s').textContent = cfg.compare && m.petrol > 0 ? (ice() ? (m.saving <= 0 ? 'moins cher que l\'électrique de ' : 'électrique moins chère de ') : (m.saving >= 0 ? 'moins cher que l\'essence de ' : 'essence moins chère de ')) + nf(Math.abs(m.saving), 0) + ' CHF' : '';
